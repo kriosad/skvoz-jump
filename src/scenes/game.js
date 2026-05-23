@@ -11,6 +11,8 @@ const MAX_PLATFORM_X = 418
 const MAX_REACHABLE_DX = 155
 const MIN_PLATFORM_GAP = 92
 const MAX_PLATFORM_GAP = 128
+const JUMP_SOUND_VOLUME = 0.256
+const COLLECT_SOUND_VOLUME = 0.36
 
 export default class Game extends Phaser.Scene
 {
@@ -304,7 +306,7 @@ export default class Game extends Phaser.Scene
 
         if (this.cache.audio.exists('jump'))
         {
-            this.sound.play('jump', { volume: 0.32 })
+            this.sound.play('jump', { volume: JUMP_SOUND_VOLUME })
         }
 
         if (platform.getData('kind') === 'brown' && !platform.getData('broken'))
@@ -346,7 +348,7 @@ export default class Game extends Phaser.Scene
 
         if (this.cache.audio.exists('collect'))
         {
-            this.sound.play('collect', { volume: 0.45 })
+            this.sound.play('collect', { volume: COLLECT_SOUND_VOLUME })
         }
     }
 
