@@ -16,6 +16,16 @@ Then open:
 http://localhost:8000
 ```
 
+## Test
+
+Run the dependency-free smoke test:
+
+```powershell
+node tools/smoke-test.mjs
+```
+
+It checks the static entrypoint, Phaser scene wiring, key gameplay markers, and required `assets/Skvoz/` files.
+
 ## Controls
 
 - Desktop: `Left` / `Right` arrows or `A` / `D`.

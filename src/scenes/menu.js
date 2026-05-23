@@ -4,6 +4,8 @@ const FONT = '"Comic Sans MS", "Marker Felt", cursive'
 
 export default class Menu extends Phaser.Scene
 {
+    hasStarted = false
+
     constructor()
     {
         super({ key: 'menu' })
@@ -63,11 +65,12 @@ export default class Menu extends Phaser.Scene
 
     startGame()
     {
-        if (this.scene.isActive('game'))
+        if (this.hasStarted)
         {
             return
         }
 
+        this.hasStarted = true
         this.scene.start('game', { startMusic: true })
     }
 
