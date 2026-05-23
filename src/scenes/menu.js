@@ -14,11 +14,13 @@ export default class Menu extends Phaser.Scene
     preload()
     {
         this.load.setBaseURL('assets/')
-        this.load.svg('paper-bg', 'Skvoz/paper_bg.svg', { width: 480, height: 800 })
-        this.load.svg('platform-green', 'Skvoz/platform_green.svg', { width: 150, height: 42 })
-        this.load.svg('platform-brown', 'Skvoz/platform_brown.svg', { width: 150, height: 42 })
-        this.load.svg('star', 'Skvoz/star.svg', { width: 64, height: 64 })
+        this.load.image('paper-bg', 'Skvoz/paper_bg.png')
+        this.load.image('platform-green', 'Skvoz/platform_green.png')
+        this.load.image('platform-brown', 'Skvoz/platform_brown.png')
+        this.load.image('platform-spring', 'Skvoz/platform_spring.png')
+        this.load.image('star', 'Skvoz/star.png')
         this.load.image('player', 'Skvoz/player.png')
+        this.load.image('wavy-divider', 'Skvoz/wavy_divider.png')
         this.load.audio('jump', 'Audio/phaseJump2.ogg')
         this.load.audio('collect', 'Audio/powerUp5.ogg')
         this.load.audio('music', 'Skvoz/music.mp3')
@@ -41,7 +43,7 @@ export default class Menu extends Phaser.Scene
         }).setOrigin(0.5)
 
         this.add.image(240, 410, 'player').setScale(0.62).setAngle(-3)
-        this.add.image(240, 600, 'platform-green')
+        this.add.image(240, 600, 'platform-green').setScale(0.34)
 
         const play = this.add.text(240, 690, 'PLAY', {
             fontFamily: FONT,
@@ -77,15 +79,6 @@ export default class Menu extends Phaser.Scene
     drawMarkerLine(x, y, width)
     {
         const g = this.add.graphics()
-        g.lineStyle(5, 0x111111, 1)
-        g.beginPath()
-        g.moveTo(x, y)
-        for (let i = 0; i <= width; i += 24)
-        {
-            g.lineTo(x + i, y + Phaser.Math.Between(-2, 2))
-        }
-        g.strokePath()
-        g.lineStyle(2, 0x111111, 0.35)
-        g.lineBetween(x, y + 6, x + width, y + 4)
+        this.add.image(x + width * 0.5, y, 'wavy-divider').setDisplaySize(width, 18)
     }
 }

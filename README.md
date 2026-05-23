@@ -42,7 +42,8 @@ assets/Skvoz/
 
 - Replace `player.png` with another transparent PNG to change the main character.
 - Replace `music.mp3` with your own background track. Keep the same filename for the simplest swap, or update the `music` preload path in `src/scenes/menu.js` and `src/scenes/game.js`.
-- `paper_bg.svg`, `platform_green.svg`, `platform_brown.svg`, and `star.svg` are lightweight placeholder doodle assets that can be replaced with PNG or SVG files in the same style.
+- Current gameplay art uses the sliced PNG assets: `paper_bg.png`, `platform_green.png`, `platform_brown.png`, `platform_spring.png`, `star.png`, `pause_icon.png`, `wavy_divider.png`, and `monster_nevalyashka.png`.
+- Source sheets are kept in `assets/Skvoz/source/`. Re-run `python tools/slice-skvoz-assets.py` after replacing those source files or adjusting crop boxes.
 
 ## Deploy To GitHub Pages
 

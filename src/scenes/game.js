@@ -6,6 +6,7 @@ const GAME_WIDTH = 480
 const GAME_HEIGHT = 800
 const PLAYER_SPEED = 265
 const JUMP_SPEED = -690
+const SPRING_JUMP_SPEED = -940
 const MIN_PLATFORM_X = 62
 const MAX_PLATFORM_X = 418
 const MAX_REACHABLE_DX = 155
@@ -23,6 +24,7 @@ export default class Game extends Phaser.Scene
     moveDirection = 0
     isPaused = false
     musicStarted = false
+    nextEnemyScore = 900
 
     constructor()
     {
@@ -36,16 +38,25 @@ export default class Game extends Phaser.Scene
         this.moveDirection = 0
         this.isPaused = false
         this.musicStarted = Boolean(data?.startMusic)
+        this.nextEnemyScore = 900
     }
 
     preload()
     {
         this.load.setBaseURL('assets/')
-        this.load.svg('paper-bg', 'Skvoz/paper_bg.svg', { width: 480, height: 800 })
-        this.load.svg('platform-green', 'Skvoz/platform_green.svg', { width: 150, height: 42 })
-        this.load.svg('platform-brown', 'Skvoz/platform_brown.svg', { width: 150, height: 42 })
-        this.load.svg('star', 'Skvoz/star.svg', { width: 64, height: 64 })
+        this.load.image('paper-bg', 'Skvoz/paper_bg.png')
+        this.load.image('platform-green', 'Skvoz/platform_green.png')
+        this.load.image('platform-brown', 'Skvoz/platform_brown.png')
+        this.load.image('platform-spring', 'Skvoz/platform_spring.png')
+        this.load.image('star', 'Skvoz/star.png')
         this.load.image('player', 'Skvoz/player.png')
+        this.load.image('pause-icon', 'Skvoz/pause_icon.png')
+        this.load.image('wavy-divider', 'Skvoz/wavy_divider.png')
+        this.load.image('monster-nevalyashka', 'Skvoz/monster_nevalyashka.png')
+        this.load.image('decal-crown', 'Skvoz/decal_crown.png')
+        this.load.image('decal-cloud', 'Skvoz/decal_cloud.png')
+        this.load.image('decal-horse', 'Skvoz/decal_horse.png')
+        this.load.image('decal-arrow', 'Skvoz/decal_arrow.png')
         this.load.audio('jump', 'Audio/phaseJump2.ogg')
         this.load.audio('collect', 'Audio/powerUp5.ogg')
         this.load.audio('music', 'Skvoz/music.mp3')
@@ -69,6 +80,7 @@ export default class Game extends Phaser.Scene
         }
 
         this.recyclePlatforms()
+        this.recycleEnemies()
         this.recycleDecor()
         this.updateControls()
         this.updatePlayerPose()
@@ -86,7 +98,7 @@ export default class Game extends Phaser.Scene
         this.doodles = this.add.group()
         for (let i = 0; i < 9; i++)
         {
-            this.addDoodle(Phaser.Math.Between(42, 438), 160 - i * 150)
+            this.addDoodle(Phaser.Math.Between(42, 438), 160 - i * 185)
         }
 
         this.platforms = this.physics.add.staticGroup()
@@ -116,6 +128,8 @@ export default class Game extends Phaser.Scene
         this.highestY = this.player.y
 
         this.physics.add.collider(this.player, this.platforms, this.handlePlatformCollision, undefined, this)
+        this.enemies = this.physics.add.group({ allowGravity: false, immovable: true })
+        this.physics.add.overlap(this.player, this.enemies, this.handleEnemyHit, undefined, this)
 
         this.cameras.main.startFollow(this.player, false, 0, 1)
         this.cameras.main.setDeadzone(GAME_WIDTH * 1.5, 170)
@@ -161,7 +175,7 @@ export default class Game extends Phaser.Scene
 
         const shade = this.add.rectangle(240, 0, 480, 116, 0xc9dceb, 0.8).setOrigin(0.5, 0)
         this.hud.add(shade)
-        this.hud.add(this.markerLine(0, 114, 480))
+        this.hud.add(this.add.image(240, 114, 'wavy-divider').setDisplaySize(480, 18))
 
         this.scoreText = this.add.text(28, 22, '0', {
             fontFamily: FONT,
@@ -172,7 +186,7 @@ export default class Game extends Phaser.Scene
         })
         this.hud.add(this.scoreText)
 
-        this.starIcon = this.add.image(50, 88, 'star').setScale(0.58)
+        this.starIcon = this.add.image(50, 88, 'star').setScale(0.22)
         this.starsText = this.add.text(82, 68, '0', {
             fontFamily: FONT,
             fontSize: '36px',
@@ -182,13 +196,7 @@ export default class Game extends Phaser.Scene
         })
         this.hud.add([this.starIcon, this.starsText])
 
-        this.pauseButton = this.add.text(394, 32, 'II', {
-            fontFamily: FONT,
-            fontSize: '44px',
-            color: '#111',
-            stroke: '#fff',
-            strokeThickness: 4
-        }).setInteractive({ useHandCursor: true })
+        this.pauseButton = this.add.image(402, 60, 'pause-icon').setScale(0.32).setInteractive({ useHandCursor: true })
         this.pauseButton.on('pointerdown', () => this.togglePause())
 
         this.muteButton = this.add.text(436, 35, '♪', {
@@ -226,14 +234,14 @@ export default class Game extends Phaser.Scene
 
     spawnPlatform(x, y, allowBrown = true)
     {
-        const canBeBrown = allowBrown && this.score > 450 && Phaser.Math.FloatBetween(0, 1) < 0.18
-        const key = canBeBrown ? 'platform-brown' : 'platform-green'
+        const kind = this.pickPlatformKind(allowBrown)
+        const key = this.getPlatformTexture(kind)
         const platform = this.platforms.create(x, y, key)
-        platform.setData('kind', canBeBrown ? 'brown' : 'green')
+        platform.setScale(kind === 'spring' ? 0.32 : 0.34)
+        platform.setData('kind', kind)
         platform.setData('broken', false)
         platform.refreshBody()
-        platform.body.setSize(132, 18)
-        platform.body.setOffset(9, 12)
+        this.setPlatformBody(platform)
         return platform
     }
 
@@ -251,20 +259,65 @@ export default class Game extends Phaser.Scene
             const anchor = this.findHighestActivePlatform(platform)
             const x = this.getReachablePlatformX(anchor?.x ?? this.player.x)
             const y = (anchor?.y ?? scrollY) - Phaser.Math.Between(MIN_PLATFORM_GAP, MAX_PLATFORM_GAP)
-            const brown = this.score > 450 && Phaser.Math.FloatBetween(0, 1) < 0.18
-            platform.setTexture(brown ? 'platform-brown' : 'platform-green')
-            platform.setData('kind', brown ? 'brown' : 'green')
+            const kind = this.pickPlatformKind(true)
+            platform.setTexture(this.getPlatformTexture(kind))
+            platform.setScale(kind === 'spring' ? 0.32 : 0.34)
+            platform.setData('kind', kind)
             platform.setData('broken', false)
             platform.enableBody(true, x, y, true, true)
-            platform.body.setSize(132, 18)
-            platform.body.setOffset(9, 12)
             platform.refreshBody()
+            this.setPlatformBody(platform)
 
             if (Phaser.Math.FloatBetween(0, 1) < 0.45)
             {
                 this.addStarAbove(platform)
             }
         })
+    }
+
+    pickPlatformKind(allowSpecial)
+    {
+        if (!allowSpecial)
+        {
+            return 'green'
+        }
+
+        const roll = Phaser.Math.FloatBetween(0, 1)
+        if (this.score > 650 && roll < 0.12)
+        {
+            return 'spring'
+        }
+        if (this.score > 450 && roll < 0.28)
+        {
+            return 'brown'
+        }
+        return 'green'
+    }
+
+    getPlatformTexture(kind)
+    {
+        if (kind === 'brown')
+        {
+            return 'platform-brown'
+        }
+        if (kind === 'spring')
+        {
+            return 'platform-spring'
+        }
+        return 'platform-green'
+    }
+
+    setPlatformBody(platform)
+    {
+        if (platform.getData('kind') === 'spring')
+        {
+            platform.body.setSize(320, 32)
+            platform.body.setOffset(52, 48)
+            return
+        }
+
+        platform.body.setSize(330, 42)
+        platform.body.setOffset(62, 62)
     }
 
     findHighestActivePlatform(excludedPlatform)
@@ -300,13 +353,24 @@ export default class Game extends Phaser.Scene
             return
         }
 
-        player.setVelocityY(JUMP_SPEED)
+        const isSpring = platform.getData('kind') === 'spring'
+        player.setVelocityY(isSpring ? SPRING_JUMP_SPEED : JUMP_SPEED)
         player.setTexture('player')
         player.setAngle(Phaser.Math.Between(-4, 4))
 
         if (this.cache.audio.exists('jump'))
         {
             this.sound.play('jump', { volume: JUMP_SOUND_VOLUME })
+        }
+
+        if (isSpring)
+        {
+            this.tweens.add({
+                targets: platform,
+                scaleY: 0.25,
+                yoyo: true,
+                duration: 90
+            })
         }
 
         if (platform.getData('kind') === 'brown' && !platform.getData('broken'))
@@ -328,13 +392,13 @@ export default class Game extends Phaser.Scene
 
     addStarAbove(platform)
     {
-        const star = this.stars.get(platform.x + Phaser.Math.Between(-22, 22), platform.y - 58, 'star')
+        const star = this.stars.get(platform.x + Phaser.Math.Between(-22, 22), platform.y - 68, 'star')
         star.setActive(true)
         star.setVisible(true)
-        star.setScale(0.58)
+        star.setScale(0.18)
         star.body.enable = true
-        star.body.setSize(40, 40)
-        star.body.setOffset(12, 12)
+        star.body.setSize(128, 128)
+        star.body.setOffset(40, 40)
         star.setDepth(4)
         return star
     }
@@ -350,6 +414,77 @@ export default class Game extends Phaser.Scene
         {
             this.sound.play('collect', { volume: COLLECT_SOUND_VOLUME })
         }
+    }
+
+    spawnEnemyNear(platform)
+    {
+        const enemy = this.enemies.get(platform.x, platform.y - 82, 'monster-nevalyashka')
+        enemy.setActive(true)
+        enemy.setVisible(true)
+        enemy.setScale(0.23)
+        enemy.setDepth(3)
+        enemy.body.enable = true
+        enemy.body.setSize(170, 150)
+        enemy.body.setOffset(80, 145)
+        enemy.setData('baseX', platform.x)
+        enemy.setData('baseY', platform.y - 82)
+        enemy.setData('range', Phaser.Math.Between(18, 34))
+        enemy.setData('speed', Phaser.Math.FloatBetween(0.0015, 0.0022))
+        this.nextEnemyScore = this.score + Phaser.Math.Between(700, 1050)
+        return enemy
+    }
+
+    recycleEnemies()
+    {
+        const scrollY = this.cameras.main.scrollY
+        this.enemies.children.iterate(enemy =>
+        {
+            if (!enemy.active)
+            {
+                return
+            }
+
+            const baseX = enemy.getData('baseX')
+            const range = enemy.getData('range')
+            const speed = enemy.getData('speed')
+            enemy.x = baseX + Math.sin(this.time.now * speed) * range
+            enemy.y = enemy.getData('baseY')
+
+            if (enemy.y > scrollY + GAME_HEIGHT + 120)
+            {
+                this.enemies.killAndHide(enemy)
+                enemy.body.enable = false
+            }
+        })
+
+        if (this.score < this.nextEnemyScore || this.enemies.countActive(true) > 0)
+        {
+            return
+        }
+
+        const candidates = this.platforms.getChildren().filter(platform =>
+            platform.active &&
+            platform.visible &&
+            platform.getData('kind') === 'green' &&
+            platform.y < scrollY + 220 &&
+            platform.y > scrollY - 700
+        )
+
+        if (candidates.length > 0)
+        {
+            this.spawnEnemyNear(Phaser.Utils.Array.GetRandom(candidates))
+        }
+    }
+
+    handleEnemyHit()
+    {
+        this.registry.set('final-score', this.score)
+        this.registry.set('final-stars', this.starsCollected)
+        if (this.gameMusic?.isPlaying)
+        {
+            this.gameMusic.stop()
+        }
+        this.scene.start('game-over')
     }
 
     updateControls()
@@ -412,7 +547,7 @@ export default class Game extends Phaser.Scene
         this.isPaused = !this.isPaused
         this.physics.world.isPaused = this.isPaused
         this.pauseLabel.setVisible(this.isPaused)
-        this.pauseButton.setText(this.isPaused ? '▶' : 'II')
+        this.pauseButton.setAlpha(this.isPaused ? 0.55 : 1)
 
         if (this.gameMusic)
         {
@@ -464,31 +599,13 @@ export default class Game extends Phaser.Scene
 
     addDoodle(x, y)
     {
-        const g = this.add.graphics({ x, y })
-        g.setDepth(-1)
-        g.lineStyle(3, 0x777777, 0.45)
-        const type = Phaser.Math.Between(0, 2)
-        if (type === 0)
-        {
-            g.strokeCircle(0, 0, 18)
-            g.lineBetween(-24, 0, 24, 0)
-            g.lineBetween(-8, 18, -8, 38)
-            g.lineBetween(8, 18, 8, 38)
-        }
-        else if (type === 1)
-        {
-            g.strokeTriangle(0, -28, -19, 7, 19, 7)
-            g.lineBetween(0, 7, 0, 34)
-            g.lineBetween(-16, 34, 16, 34)
-        }
-        else
-        {
-            g.strokeCircle(0, 0, 15)
-            g.strokeCircle(-14, 4, 13)
-            g.strokeCircle(15, 5, 13)
-            g.lineBetween(-22, 18, 22, 18)
-        }
-        this.doodles.add(g)
+        const key = Phaser.Utils.Array.GetRandom(['decal-crown', 'decal-cloud', 'decal-horse', 'decal-arrow'])
+        const decal = this.add.image(x, y, key)
+            .setDepth(-1)
+            .setAlpha(0.22)
+            .setScale(key === 'decal-horse' ? 0.18 : 0.22)
+            .setAngle(Phaser.Math.Between(-7, 7))
+        this.doodles.add(decal)
     }
 
     markerLine(x, y, width)

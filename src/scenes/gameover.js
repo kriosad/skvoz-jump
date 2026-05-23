@@ -38,7 +38,7 @@ export default class GameOver extends Phaser.Scene
             color: '#111'
         }).setOrigin(0.5)
 
-        this.add.image(176, 420, 'star').setScale(0.58)
+        this.add.image(176, 420, 'star').setScale(0.22)
         this.add.text(214, 400, `${stars}`, {
             fontFamily: FONT,
             fontSize: '42px',
