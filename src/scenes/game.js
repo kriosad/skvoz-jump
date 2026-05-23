@@ -10,8 +10,12 @@ const SPRING_JUMP_SPEED = -940
 const MIN_PLATFORM_X = 62
 const MAX_PLATFORM_X = 418
 const MAX_REACHABLE_DX = 155
+const CROSS_SCREEN_CHANCE = 0.24
+const WRAP_PLATFORM_CHANCE = 0.14
 const MIN_PLATFORM_GAP = 92
 const MAX_PLATFORM_GAP = 128
+const CROSS_MIN_PLATFORM_GAP = 70
+const CROSS_MAX_PLATFORM_GAP = 94
 const PLATFORM_BODY_WIDTH = 292
 const PLATFORM_BODY_HEIGHT = 16
 const PLATFORM_BODY_OFFSET_X = 72
@@ -260,8 +264,9 @@ export default class Game extends Phaser.Scene
             }
 
             const anchor = this.findHighestActivePlatform(platform)
-            const x = this.getReachablePlatformX(anchor?.x ?? this.player.x)
-            const y = (anchor?.y ?? scrollY) - Phaser.Math.Between(MIN_PLATFORM_GAP, MAX_PLATFORM_GAP)
+            const nextSpot = this.getNextPlatformSpot(anchor?.x ?? this.player.x, anchor?.y ?? scrollY)
+            const x = nextSpot.x
+            const y = nextSpot.y
             const kind = this.pickPlatformKind(true)
             platform.setTexture(this.getPlatformTexture(kind))
             platform.setScale(kind === 'spring' ? 0.32 : 0.34)
@@ -348,6 +353,44 @@ export default class Game extends Phaser.Scene
         const minX = Math.max(MIN_PLATFORM_X, anchorX - MAX_REACHABLE_DX)
         const maxX = Math.min(MAX_PLATFORM_X, anchorX + MAX_REACHABLE_DX)
         return Phaser.Math.Between(minX, maxX)
+    }
+
+    getNextPlatformSpot(anchorX, anchorY)
+    {
+        const roll = Phaser.Math.FloatBetween(0, 1)
+        if (roll < WRAP_PLATFORM_CHANCE)
+        {
+            return this.getWrapPlatformSpot(anchorX, anchorY)
+        }
+        if (roll < WRAP_PLATFORM_CHANCE + CROSS_SCREEN_CHANCE)
+        {
+            return this.getCrossScreenPlatformSpot(anchorX, anchorY)
+        }
+
+        return {
+            x: this.getReachablePlatformX(anchorX),
+            y: anchorY - Phaser.Math.Between(MIN_PLATFORM_GAP, MAX_PLATFORM_GAP)
+        }
+    }
+
+    getCrossScreenPlatformSpot(anchorX, anchorY)
+    {
+        const goingRight = anchorX < GAME_WIDTH * 0.5
+        const minX = goingRight ? 300 : MIN_PLATFORM_X
+        const maxX = goingRight ? MAX_PLATFORM_X : 180
+        return {
+            x: Phaser.Math.Between(minX, maxX),
+            y: anchorY - Phaser.Math.Between(CROSS_MIN_PLATFORM_GAP, CROSS_MAX_PLATFORM_GAP)
+        }
+    }
+
+    getWrapPlatformSpot(anchorX, anchorY)
+    {
+        const fromLeft = anchorX < GAME_WIDTH * 0.5
+        return {
+            x: fromLeft ? Phaser.Math.Between(360, MAX_PLATFORM_X) : Phaser.Math.Between(MIN_PLATFORM_X, 120),
+            y: anchorY - Phaser.Math.Between(CROSS_MIN_PLATFORM_GAP, CROSS_MAX_PLATFORM_GAP)
+        }
     }
 
     handlePlatformCollision(player, platform)

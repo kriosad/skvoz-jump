@@ -41,6 +41,11 @@ const requiredSourceMarkers = [
     ['src/scenes/game.js', 'PLATFORM_BODY_OFFSET_Y'],
     ['src/scenes/game.js', 'platform.refreshBody()'],
     ['src/scenes/game.js', 'MAX_REACHABLE_DX'],
+    ['src/scenes/game.js', 'CROSS_SCREEN_CHANCE'],
+    ['src/scenes/game.js', 'WRAP_PLATFORM_CHANCE'],
+    ['src/scenes/game.js', 'getNextPlatformSpot'],
+    ['src/scenes/game.js', 'getCrossScreenPlatformSpot'],
+    ['src/scenes/game.js', 'getWrapPlatformSpot'],
     ['src/scenes/game.js', 'findHighestActivePlatform'],
     ['src/scenes/game.js', 'getReachablePlatformX'],
     ['src/scenes/gameover.js', "this.scene.start('game'"]
