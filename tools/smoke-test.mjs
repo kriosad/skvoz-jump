@@ -38,6 +38,8 @@ const requiredSourceMarkers = [
     ['src/scenes/game.js', 'this.registry.set(\'final-stars\''],
     ['src/scenes/game.js', 'SPRING_JUMP_SPEED'],
     ['src/scenes/game.js', 'handleEnemyHit'],
+    ['src/scenes/game.js', 'PLATFORM_BODY_OFFSET_Y'],
+    ['src/scenes/game.js', 'platform.refreshBody()'],
     ['src/scenes/game.js', 'MAX_REACHABLE_DX'],
     ['src/scenes/game.js', 'findHighestActivePlatform'],
     ['src/scenes/game.js', 'getReachablePlatformX'],

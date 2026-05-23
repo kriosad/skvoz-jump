@@ -12,6 +12,10 @@ const MAX_PLATFORM_X = 418
 const MAX_REACHABLE_DX = 155
 const MIN_PLATFORM_GAP = 92
 const MAX_PLATFORM_GAP = 128
+const PLATFORM_BODY_WIDTH = 292
+const PLATFORM_BODY_HEIGHT = 16
+const PLATFORM_BODY_OFFSET_X = 72
+const PLATFORM_BODY_OFFSET_Y = 78
 const JUMP_SOUND_VOLUME = 0.2048
 const COLLECT_SOUND_VOLUME = 0.288
 
@@ -240,7 +244,6 @@ export default class Game extends Phaser.Scene
         platform.setScale(kind === 'spring' ? 0.32 : 0.34)
         platform.setData('kind', kind)
         platform.setData('broken', false)
-        platform.refreshBody()
         this.setPlatformBody(platform)
         return platform
     }
@@ -265,7 +268,6 @@ export default class Game extends Phaser.Scene
             platform.setData('kind', kind)
             platform.setData('broken', false)
             platform.enableBody(true, x, y, true, true)
-            platform.refreshBody()
             this.setPlatformBody(platform)
 
             if (Phaser.Math.FloatBetween(0, 1) < 0.45)
@@ -312,12 +314,14 @@ export default class Game extends Phaser.Scene
         if (platform.getData('kind') === 'spring')
         {
             platform.body.setSize(320, 32)
-            platform.body.setOffset(52, 48)
+            platform.body.setOffset(39, 56)
+            platform.refreshBody()
             return
         }
 
-        platform.body.setSize(330, 42)
-        platform.body.setOffset(62, 62)
+        platform.body.setSize(PLATFORM_BODY_WIDTH, PLATFORM_BODY_HEIGHT)
+        platform.body.setOffset(PLATFORM_BODY_OFFSET_X, PLATFORM_BODY_OFFSET_Y)
+        platform.refreshBody()
     }
 
     findHighestActivePlatform(excludedPlatform)
