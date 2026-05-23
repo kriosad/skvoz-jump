@@ -1,15 +1,52 @@
-# doodle-jump-clone-in-phaser
-A clone of doodle jump using Phaser3 js
-## Play the Game
+# Skvoz Jump
 
-You can play the game by clicking on the image link below:
+A small meme-style endless jumper built with Phaser 3. The game keeps the classic vertical jumper loop, but uses a paper notebook background, doodle platforms, a custom player sprite, stars, a menu, HUD, pause/mute controls, and a styled game-over screen.
 
-[![Play My Game](https://emadkhezri.github.io/doodle-jump-clone-in-phaser/assets/Preview/screenshot.jpg)](https://emadkhezri.github.io/doodle-jump-clone-in-phaser/)
+## Run Locally
 
-## Assets
+Serve the folder over HTTP because the game uses ES modules:
 
-### Jumper Pack
+```powershell
+python -m http.server 8000
+```
 
-The "Jumper Pack" assets used in this game are provided by Kenney Vleugels for Kenney and are licensed under the [Creative Commons Zero (CC0) License](http://creativecommons.org/publicdomain/zero/1.0/).
+Then open:
 
-- Thanks [www.kenney.nl](www.kenney.nl) :heart:  
+```text
+http://localhost:8000
+```
+
+## Controls
+
+- Desktop: `Left` / `Right` arrows or `A` / `D`.
+- Mobile: hold the left half of the game to move left, hold the right half to move right.
+- `P` pauses, `M` toggles mute.
+
+## Replace Assets
+
+New project-specific files live in:
+
+```text
+assets/Skvoz/
+```
+
+- Replace `player.png` with another transparent PNG to change the main character.
+- Replace `music.wav` with your own background track. Keep the same filename for the simplest swap, or update the `music` preload path in `src/scenes/menu.js` and `src/scenes/game.js`.
+- `paper_bg.svg`, `platform_green.svg`, `platform_brown.svg`, and `star.svg` are lightweight placeholder doodle assets that can be replaced with PNG or SVG files in the same style.
+
+## Deploy To GitHub Pages
+
+This is a static site. No build step is required.
+
+1. Push the repository to GitHub.
+2. Open repository settings.
+3. Go to `Pages`.
+4. Select the branch and root folder.
+5. Save and open the generated Pages URL.
+
+The game loads files with relative paths, so it works from a GitHub Pages project URL without changing a Vite `base` setting.
+
+## Notes
+
+- Phaser is stored locally at `src/lib/phaser-3.60.0.js`, so the deployed game does not need to load the engine from a CDN.
+- The reference screenshot is used only as a visual moodboard. It is not embedded as the game background.
