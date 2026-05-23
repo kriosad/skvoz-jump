@@ -120,6 +120,7 @@ export default class Game extends Phaser.Scene
             .setDepth(-5)
 
         this.doodles = this.add.group()
+        this.addDoodle(118, -180, 'decal-stamp')
         for (let i = 0; i < 9; i++)
         {
             this.addDoodle(Phaser.Math.Between(42, 438), 160 - i * 185)
@@ -660,12 +661,12 @@ export default class Game extends Phaser.Scene
         })
     }
 
-    addDoodle(x, y)
+    addDoodle(x, y, forcedKey = null)
     {
-        const key = Phaser.Utils.Array.GetRandom(DECAL_KEYS)
+        const key = forcedKey || Phaser.Utils.Array.GetRandom(DECAL_KEYS)
         const decal = this.add.image(x, y, key)
             .setDepth(-1)
-            .setAlpha(key === 'decal-stamp' ? 0.16 : 0.2)
+            .setAlpha(key === 'decal-stamp' ? 0.24 : 0.2)
             .setScale(this.getDecalScale(key))
             .setAngle(Phaser.Math.Between(-7, 7))
         this.doodles.add(decal)
@@ -679,7 +680,7 @@ export default class Game extends Phaser.Scene
         }
         if (key === 'decal-stamp')
         {
-            return 0.16
+            return 0.21
         }
         if (key.includes('star'))
         {

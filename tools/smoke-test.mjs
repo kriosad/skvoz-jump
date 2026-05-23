@@ -41,6 +41,7 @@ const requiredSourceMarkers = [
     ['src/scenes/game.js', "this.load.image('decal-horseshoe', 'Skvoz/decal_horseshoe.png')"],
     ['src/scenes/game.js', "this.load.image('decal-stamp', 'Skvoz/decal_stamp.png')"],
     ['src/scenes/game.js', 'DECAL_KEYS'],
+    ['src/scenes/game.js', "this.addDoodle(118, -180, 'decal-stamp')"],
     ['src/scenes/game.js', 'getDecalScale'],
     ['src/scenes/game.js', 'this.input.on(\'pointerdown\''],
     ['src/scenes/game.js', 'this.registry.set(\'final-score\''],
