@@ -21,7 +21,7 @@ export default class Menu extends Phaser.Scene
         this.load.image('player', 'Skvoz/player.png')
         this.load.audio('jump', 'Audio/phaseJump2.ogg')
         this.load.audio('collect', 'Audio/powerUp5.ogg')
-        this.load.audio('music', 'Skvoz/music.wav')
+        this.load.audio('music', 'Skvoz/music.mp3')
     }
 
     create()

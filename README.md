@@ -41,7 +41,7 @@ assets/Skvoz/
 ```
 
 - Replace `player.png` with another transparent PNG to change the main character.
-- Replace `music.wav` with your own background track. Keep the same filename for the simplest swap, or update the `music` preload path in `src/scenes/menu.js` and `src/scenes/game.js`.
+- Replace `music.mp3` with your own background track. Keep the same filename for the simplest swap, or update the `music` preload path in `src/scenes/menu.js` and `src/scenes/game.js`.
 - `paper_bg.svg`, `platform_green.svg`, `platform_brown.svg`, and `star.svg` are lightweight placeholder doodle assets that can be replaced with PNG or SVG files in the same style.
 
 ## Deploy To GitHub Pages

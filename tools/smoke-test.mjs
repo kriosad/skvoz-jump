@@ -17,7 +17,7 @@ const requiredFiles = [
     'assets/Skvoz/platform_green.svg',
     'assets/Skvoz/platform_brown.svg',
     'assets/Skvoz/star.svg',
-    'assets/Skvoz/music.wav'
+    'assets/Skvoz/music.mp3'
 ]
 
 const requiredSourceMarkers = [
