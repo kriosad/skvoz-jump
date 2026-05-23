@@ -30,6 +30,9 @@ const requiredSourceMarkers = [
     ['src/scenes/game.js', 'this.input.on(\'pointerdown\''],
     ['src/scenes/game.js', 'this.registry.set(\'final-score\''],
     ['src/scenes/game.js', 'this.registry.set(\'final-stars\''],
+    ['src/scenes/game.js', 'MAX_REACHABLE_DX'],
+    ['src/scenes/game.js', 'findHighestActivePlatform'],
+    ['src/scenes/game.js', 'getReachablePlatformX'],
     ['src/scenes/gameover.js', "this.scene.start('game'"]
 ]
 

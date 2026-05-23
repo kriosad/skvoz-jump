@@ -6,6 +6,11 @@ const GAME_WIDTH = 480
 const GAME_HEIGHT = 800
 const PLAYER_SPEED = 265
 const JUMP_SPEED = -690
+const MIN_PLATFORM_X = 62
+const MAX_PLATFORM_X = 418
+const MAX_REACHABLE_DX = 155
+const MIN_PLATFORM_GAP = 92
+const MAX_PLATFORM_GAP = 128
 
 export default class Game extends Phaser.Scene
 {
@@ -84,10 +89,12 @@ export default class Game extends Phaser.Scene
 
         this.platforms = this.physics.add.staticGroup()
         const platformRows = [700, 570, 445, 320, 195, 70]
+        let lastX = 240
         platformRows.forEach((y, index) =>
         {
-            const x = index === 0 ? 240 : Phaser.Math.Between(72, 408)
+            const x = index === 0 ? lastX : this.getReachablePlatformX(lastX)
             this.spawnPlatform(x, y, false)
+            lastX = x
         })
     }
 
@@ -239,8 +246,9 @@ export default class Game extends Phaser.Scene
                 return
             }
 
-            const x = Phaser.Math.Between(62, 418)
-            const y = scrollY - Phaser.Math.Between(72, 122)
+            const anchor = this.findHighestActivePlatform(platform)
+            const x = this.getReachablePlatformX(anchor?.x ?? this.player.x)
+            const y = (anchor?.y ?? scrollY) - Phaser.Math.Between(MIN_PLATFORM_GAP, MAX_PLATFORM_GAP)
             const brown = this.score > 450 && Phaser.Math.FloatBetween(0, 1) < 0.18
             platform.setTexture(brown ? 'platform-brown' : 'platform-green')
             platform.setData('kind', brown ? 'brown' : 'green')
@@ -255,6 +263,32 @@ export default class Game extends Phaser.Scene
                 this.addStarAbove(platform)
             }
         })
+    }
+
+    findHighestActivePlatform(excludedPlatform)
+    {
+        let highest = null
+        this.platforms.getChildren().forEach(platform =>
+        {
+            if (platform === excludedPlatform || !platform.active || !platform.visible)
+            {
+                return
+            }
+
+            if (!highest || platform.y < highest.y)
+            {
+                highest = platform
+            }
+        })
+
+        return highest
+    }
+
+    getReachablePlatformX(anchorX)
+    {
+        const minX = Math.max(MIN_PLATFORM_X, anchorX - MAX_REACHABLE_DX)
+        const maxX = Math.min(MAX_PLATFORM_X, anchorX + MAX_REACHABLE_DX)
+        return Phaser.Math.Between(minX, maxX)
     }
 
     handlePlatformCollision(player, platform)
