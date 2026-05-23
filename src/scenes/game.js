@@ -11,8 +11,8 @@ const MAX_PLATFORM_X = 418
 const MAX_REACHABLE_DX = 155
 const MIN_PLATFORM_GAP = 92
 const MAX_PLATFORM_GAP = 128
-const JUMP_SOUND_VOLUME = 0.256
-const COLLECT_SOUND_VOLUME = 0.36
+const JUMP_SOUND_VOLUME = 0.2048
+const COLLECT_SOUND_VOLUME = 0.288
 
 export default class Game extends Phaser.Scene
 {
