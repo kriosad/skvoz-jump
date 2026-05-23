@@ -1,5 +1,4 @@
 from pathlib import Path
-import shutil
 
 from PIL import Image
 
@@ -9,10 +8,10 @@ OUT_DIR = ROOT / "assets" / "Skvoz"
 SOURCE_DIR = OUT_DIR / "source"
 
 SOURCES = {
-    "core": Path(r"C:\Users\Daniil\Downloads\ChatGPT Image 23 мая 2026 г., 17_34_06 (2).png"),
-    "monster": Path(r"C:\Users\Daniil\Downloads\ChatGPT Image 23 мая 2026 г., 17_34_07 (3).png"),
-    "decals": Path(r"C:\Users\Daniil\Downloads\ChatGPT Image 23 мая 2026 г., 17_34_07 (4).png"),
-    "background": Path(r"C:\Users\Daniil\Downloads\ChatGPT Image 23 мая 2026 г., 17_34_06 (1).png"),
+    "core": SOURCE_DIR / "core.png",
+    "monster": SOURCE_DIR / "monster.png",
+    "decals": SOURCE_DIR / "decals.png",
+    "background": SOURCE_DIR / "background.png",
 }
 
 CROPS = [
@@ -24,9 +23,14 @@ CROPS = [
     ("wavy_divider.png", "core", (90, 1060, 1160, 1110)),
     ("monster_nevalyashka.png", "monster", (675, 190, 1005, 590)),
     ("decal_crown.png", "decals", (70, 185, 325, 415)),
-    ("decal_cloud.png", "decals", (70, 505, 400, 730)),
+    ("decal_horseshoe.png", "decals", (430, 200, 675, 455)),
     ("decal_horse.png", "decals", (780, 130, 1170, 465)),
+    ("decal_cloud.png", "decals", (70, 505, 400, 730)),
+    ("decal_star_small.png", "decals", (460, 570, 585, 705)),
+    ("decal_star_outline.png", "decals", (675, 575, 840, 730)),
     ("decal_arrow.png", "decals", (905, 575, 1205, 760)),
+    ("decal_stamp.png", "decals", (105, 805, 460, 1135)),
+    ("decal_doll.png", "decals", (555, 820, 785, 1115)),
 ]
 
 
@@ -47,11 +51,11 @@ def trim_alpha(image: Image.Image) -> Image.Image:
 
 
 def main() -> None:
-    SOURCE_DIR.mkdir(parents=True, exist_ok=True)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    missing_sources = [str(path) for path in SOURCES.values() if not path.exists()]
+    if missing_sources:
+        raise SystemExit("Missing source sheet(s): " + ", ".join(missing_sources))
 
-    for name, source in SOURCES.items():
-        shutil.copyfile(source, SOURCE_DIR / f"{name}.png")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     background = Image.open(SOURCES["background"]).convert("RGB")
     background = background.resize((480, 854), Image.Resampling.LANCZOS)

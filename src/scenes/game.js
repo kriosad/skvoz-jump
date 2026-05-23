@@ -22,6 +22,17 @@ const PLATFORM_BODY_OFFSET_X = 72
 const PLATFORM_BODY_OFFSET_Y = 78
 const JUMP_SOUND_VOLUME = 0.2048
 const COLLECT_SOUND_VOLUME = 0.288
+const DECAL_KEYS = [
+    'decal-crown',
+    'decal-horseshoe',
+    'decal-cloud',
+    'decal-star-small',
+    'decal-star-outline',
+    'decal-arrow',
+    'decal-doll',
+    'decal-horse',
+    'decal-stamp'
+]
 
 export default class Game extends Phaser.Scene
 {
@@ -62,9 +73,14 @@ export default class Game extends Phaser.Scene
         this.load.image('wavy-divider', 'Skvoz/wavy_divider.png')
         this.load.image('monster-nevalyashka', 'Skvoz/monster_nevalyashka.png')
         this.load.image('decal-crown', 'Skvoz/decal_crown.png')
+        this.load.image('decal-horseshoe', 'Skvoz/decal_horseshoe.png')
         this.load.image('decal-cloud', 'Skvoz/decal_cloud.png')
+        this.load.image('decal-star-small', 'Skvoz/decal_star_small.png')
+        this.load.image('decal-star-outline', 'Skvoz/decal_star_outline.png')
         this.load.image('decal-horse', 'Skvoz/decal_horse.png')
         this.load.image('decal-arrow', 'Skvoz/decal_arrow.png')
+        this.load.image('decal-stamp', 'Skvoz/decal_stamp.png')
+        this.load.image('decal-doll', 'Skvoz/decal_doll.png')
         this.load.audio('jump', 'Audio/phaseJump2.ogg')
         this.load.audio('collect', 'Audio/powerUp5.ogg')
         this.load.audio('music', 'Skvoz/music.mp3')
@@ -646,13 +662,30 @@ export default class Game extends Phaser.Scene
 
     addDoodle(x, y)
     {
-        const key = Phaser.Utils.Array.GetRandom(['decal-crown', 'decal-cloud', 'decal-horse', 'decal-arrow'])
+        const key = Phaser.Utils.Array.GetRandom(DECAL_KEYS)
         const decal = this.add.image(x, y, key)
             .setDepth(-1)
-            .setAlpha(0.22)
-            .setScale(key === 'decal-horse' ? 0.18 : 0.22)
+            .setAlpha(key === 'decal-stamp' ? 0.16 : 0.2)
+            .setScale(this.getDecalScale(key))
             .setAngle(Phaser.Math.Between(-7, 7))
         this.doodles.add(decal)
+    }
+
+    getDecalScale(key)
+    {
+        if (key === 'decal-horse')
+        {
+            return 0.17
+        }
+        if (key === 'decal-stamp')
+        {
+            return 0.16
+        }
+        if (key.includes('star'))
+        {
+            return 0.28
+        }
+        return 0.22
     }
 
     markerLine(x, y, width)

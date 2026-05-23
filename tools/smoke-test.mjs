@@ -21,6 +21,11 @@ const requiredFiles = [
     'assets/Skvoz/pause_icon.png',
     'assets/Skvoz/wavy_divider.png',
     'assets/Skvoz/monster_nevalyashka.png',
+    'assets/Skvoz/decal_horseshoe.png',
+    'assets/Skvoz/decal_star_small.png',
+    'assets/Skvoz/decal_star_outline.png',
+    'assets/Skvoz/decal_stamp.png',
+    'assets/Skvoz/decal_doll.png',
     'assets/Skvoz/music.mp3'
 ]
 
@@ -33,6 +38,10 @@ const requiredSourceMarkers = [
     ['src/scenes/game.js', "this.load.image('star', 'Skvoz/star.png'"],
     ['src/scenes/game.js', "this.load.image('platform-spring', 'Skvoz/platform_spring.png')"],
     ['src/scenes/game.js', "this.load.image('monster-nevalyashka', 'Skvoz/monster_nevalyashka.png')"],
+    ['src/scenes/game.js', "this.load.image('decal-horseshoe', 'Skvoz/decal_horseshoe.png')"],
+    ['src/scenes/game.js', "this.load.image('decal-stamp', 'Skvoz/decal_stamp.png')"],
+    ['src/scenes/game.js', 'DECAL_KEYS'],
+    ['src/scenes/game.js', 'getDecalScale'],
     ['src/scenes/game.js', 'this.input.on(\'pointerdown\''],
     ['src/scenes/game.js', 'this.registry.set(\'final-score\''],
     ['src/scenes/game.js', 'this.registry.set(\'final-stars\''],
