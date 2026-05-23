@@ -7,6 +7,12 @@ const GAME_HEIGHT = 800
 const PLAYER_SPEED = 265
 const JUMP_SPEED = -690
 const SPRING_JUMP_SPEED = -940
+const PLAYER_SCALE_UP = 0.29
+const PLAYER_SCALE_DOWN = 0.277
+const PLATFORM_SCALE = 0.306
+const SPRING_PLATFORM_SCALE = 0.288
+const STAR_SCALE = 0.162
+const HUD_STAR_SCALE = 0.198
 const MIN_PLATFORM_X = 62
 const MAX_PLATFORM_X = 418
 const MAX_REACHABLE_DX = 155
@@ -16,10 +22,10 @@ const MIN_PLATFORM_GAP = 92
 const MAX_PLATFORM_GAP = 128
 const CROSS_MIN_PLATFORM_GAP = 70
 const CROSS_MAX_PLATFORM_GAP = 94
-const PLATFORM_BODY_WIDTH = 292
-const PLATFORM_BODY_HEIGHT = 16
-const PLATFORM_BODY_OFFSET_X = 72
-const PLATFORM_BODY_OFFSET_Y = 78
+const PLATFORM_BODY_WIDTH = 268
+const PLATFORM_BODY_HEIGHT = 14
+const PLATFORM_BODY_OFFSET_X = 84
+const PLATFORM_BODY_OFFSET_Y = 81
 const JUMP_SOUND_VOLUME = 0.2048
 const COLLECT_SOUND_VOLUME = 0.288
 const DECAL_KEYS = [
@@ -139,7 +145,7 @@ export default class Game extends Phaser.Scene
 
     createPlayer()
     {
-        this.player = this.physics.add.sprite(240, 610, 'player').setScale(0.32)
+        this.player = this.physics.add.sprite(240, 610, 'player').setScale(PLAYER_SCALE_UP)
         this.player.setDepth(5)
         this.player.setDragX(1100)
         this.player.setMaxVelocity(PLAYER_SPEED, 900)
@@ -211,7 +217,7 @@ export default class Game extends Phaser.Scene
         })
         this.hud.add(this.scoreText)
 
-        this.starIcon = this.add.image(50, 88, 'star').setScale(0.22)
+        this.starIcon = this.add.image(50, 88, 'star').setScale(HUD_STAR_SCALE)
         this.starsText = this.add.text(82, 68, '0', {
             fontFamily: FONT,
             fontSize: '36px',
@@ -262,7 +268,7 @@ export default class Game extends Phaser.Scene
         const kind = this.pickPlatformKind(allowBrown)
         const key = this.getPlatformTexture(kind)
         const platform = this.platforms.create(x, y, key)
-        platform.setScale(kind === 'spring' ? 0.32 : 0.34)
+        platform.setScale(kind === 'spring' ? SPRING_PLATFORM_SCALE : PLATFORM_SCALE)
         platform.setData('kind', kind)
         platform.setData('broken', false)
         this.setPlatformBody(platform)
@@ -286,7 +292,7 @@ export default class Game extends Phaser.Scene
             const y = nextSpot.y
             const kind = this.pickPlatformKind(true)
             platform.setTexture(this.getPlatformTexture(kind))
-            platform.setScale(kind === 'spring' ? 0.32 : 0.34)
+            platform.setScale(kind === 'spring' ? SPRING_PLATFORM_SCALE : PLATFORM_SCALE)
             platform.setData('kind', kind)
             platform.setData('broken', false)
             platform.enableBody(true, x, y, true, true)
@@ -336,7 +342,7 @@ export default class Game extends Phaser.Scene
         if (platform.getData('kind') === 'spring')
         {
             platform.body.setSize(320, 32)
-            platform.body.setOffset(39, 56)
+            platform.body.setOffset(39, 58)
             platform.refreshBody()
             return
         }
@@ -459,7 +465,7 @@ export default class Game extends Phaser.Scene
         const star = this.stars.get(platform.x + Phaser.Math.Between(-22, 22), platform.y - 68, 'star')
         star.setActive(true)
         star.setVisible(true)
-        star.setScale(0.18)
+        star.setScale(STAR_SCALE)
         star.body.enable = true
         star.body.setSize(128, 128)
         star.body.setOffset(40, 40)
@@ -569,7 +575,7 @@ export default class Game extends Phaser.Scene
     {
         const vy = this.player.body.velocity.y
         this.player.setRotation(Phaser.Math.Clamp(this.player.body.velocity.x / 1900, -0.18, 0.18))
-        this.player.setScale(vy < 0 ? 0.33 : 0.315)
+        this.player.setScale(vy < 0 ? PLAYER_SCALE_UP : PLAYER_SCALE_DOWN)
     }
 
     updateScore()

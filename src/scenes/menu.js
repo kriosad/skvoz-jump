@@ -42,8 +42,8 @@ export default class Menu extends Phaser.Scene
             strokeThickness: 9
         }).setOrigin(0.5)
 
-        this.add.image(240, 410, 'player').setScale(0.62).setAngle(-3)
-        this.add.image(240, 600, 'platform-green').setScale(0.34)
+        this.add.image(240, 410, 'player').setScale(0.55).setAngle(-3)
+        this.add.image(240, 600, 'platform-green').setScale(0.306)
 
         const play = this.add.text(240, 690, 'PLAY', {
             fontFamily: FONT,
