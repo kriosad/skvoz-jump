@@ -1,3 +1,7 @@
+# PLAY
+
+https://kriosad.github.io/skvoz-jump/
+
 # Skvoz Jump
 
 A small meme-style endless jumper built with Phaser 3. The game keeps the classic vertical jumper loop, but uses a paper notebook background, doodle platforms, a custom player sprite, stars, a menu, HUD, pause/mute controls, and a styled game-over screen.
