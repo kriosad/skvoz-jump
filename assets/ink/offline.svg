@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="240" viewBox="0 0 140 100">
+ <g stroke="#343465" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">
+  <path fill="#b9bbeb" d="M9 10L130 8 130 91 8 94Z"/>
+  <path fill="#727dd7" d="M5 5L126 4 126 86 5 89Z"/>
+  <path fill="#fff6e8" d="M5 25L126 24 126 86 5 89Z"/>
+  <path stroke="#fff" d="M14 15h18m8 0h2m56-1h5m8-3 6 6m0-6-6 6"/>
+  <path fill="#f46270" d="M60 32H74L83 41V52L75 61H60L51 53V41Z"/>
+  <path stroke="white" stroke-width="4.5" d="M62 42l10 10M72 42L62 52"/>
+  <path fill="#fff" d="M105 54L135 75 123 76 131 90 122 95 114 80 107 88Z"/>
+ </g>
+ <text x="59" y="80" fill="#343465" font-family="Arial, sans-serif" font-size="16" font-weight="bold" text-anchor="middle">САЙТ УПАЛ</text>
+</svg>

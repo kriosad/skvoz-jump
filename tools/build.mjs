@@ -13,9 +13,8 @@ export async function files() {
         'assets/Audio/phaseJump2.ogg', 'assets/Audio/powerUp5.ogg',
         'assets/Skvoz/player-ink.webp', 'assets/Skvoz/doll-ink.webp', 'assets/Skvoz/music.mp3'
     ]
-    for (const dir of ['src/game', 'src/scenes', 'assets/fonts', 'assets/ink', 'assets/Skvoz', 'assets/Preview']) {
+    for (const dir of ['src/game', 'src/scenes', 'assets/fonts', 'assets/ink', 'assets/Preview']) {
         for (const name of await readdir(path.join(root, dir))) {
-            if (dir === 'assets/Skvoz' && !name.startsWith('decal_')) continue
             if (dir === 'assets/Preview' && !['cover.png','touch.png'].includes(name)) continue
             if (/\.(svg|js|ttf|txt|png)$/.test(name)) list.push(dir + '/' + name)
         }

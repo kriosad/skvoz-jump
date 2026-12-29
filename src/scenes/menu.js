@@ -1,5 +1,6 @@
 import Phaser from '../lib/phaser.js'
 
+import { DOODLES } from '../game/decor.js'
 import { records } from '../game/records.js'
 
 import { readChallenge, leaveChallenge } from '../game/challenge.js'
@@ -21,8 +22,8 @@ export default class Menu extends Phaser.Scene
         this.load.svg('star', 'ink/star.svg')
         this.load.image('player', 'Skvoz/player-ink.webp')
         this.load.image('monster-nevalyashka', 'Skvoz/doll-ink.webp')
-        for (const name of ['crown', 'horseshoe', 'cloud', 'star_small', 'star_outline', 'horse', 'arrow', 'stamp', 'doll']) {
-            this.load.image('decal-' + name.replace('_', '-'), 'Skvoz/decal_' + name + '.png')
+        for (const { key } of DOODLES) {
+            this.load.svg('decal-' + key, 'ink/' + key + '.svg')
         }
         this.load.audio('jump', 'Audio/phaseJump2.ogg')
         this.load.audio('collect', 'Audio/powerUp5.ogg')

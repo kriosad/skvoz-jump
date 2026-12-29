@@ -138,6 +138,7 @@ h2 { font:9cqw Russo; transform:rotate(-4deg); text-align:center }
     background:url(assets/ink/arrow.svg) center/contain no-repeat; pointer-events:none;
 }
 #result .loser { height:21%; margin-top:5cqw; transform:rotate(-12deg) }
+.approved { position:absolute; width:27%; top:17%; right:6%; transform:rotate(13deg); opacity:.85 }
 #result h2 { margin-top:1cqw; font-size:9cqw; text-shadow:0 .9cqw #ffc823 }
 .score { font:15cqw Russo; line-height:1.15; margin-top:3cqw }
 #result .target { min-height:7cqw; margin:3cqw 0 2cqw }

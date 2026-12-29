@@ -15,6 +15,7 @@ export default class GameOver extends Phaser.Scene {
             this.scene.start('game', { seed, target, startMusic: true })
         })
         panel.querySelector('h2').textContent = best.improved ? 'Новый рекорд!' : 'Допрыгался!'
+        panel.querySelector('.approved').hidden = !best.improved
         panel.querySelector('.score').textContent = score
         showBest(panel, best)
         panel.querySelector('.stars').textContent = stars

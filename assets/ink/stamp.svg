@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="264" viewBox="0 0 150 110">
+ <g fill="none" stroke="#bb3958" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="75" cy="55" rx="57" ry="51" stroke-width="4"/>
+  <ellipse cx="75" cy="55" rx="51" ry="46" stroke-width="2"/>
+  <path fill="#fff4dc" d="M4 37L145 35 146 65 5 68Z" stroke-width="4"/>
+  <path d="M62 30L58 19 69 24 76 14 82 24 94 19 89 30ZM47 24l-4 4m60-4 4 4" stroke-width="3.4"/>
+ </g>
+ <g fill="#ac3151" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900">
+  <text x="75" y="59" font-size="20">ОДОБРЕНО</text>
+  <path id="arc" fill="none" d="M31 73Q75 118 119 73"/>
+  <text font-size="9.5"><textPath href="#arc" startOffset="50%">СКВОЗЬБАБСТАН</textPath></text>
+ </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="240" viewBox="0 0 140 100">
+ <g stroke="#373362" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5">
+  <path fill="#9e8ddc" d="M9 10L130 8Q135 9 135 16L133 88 5 90 4 17Q4 11 9 10Z"/>
+  <path fill="#f3a5bd" d="M13 18L126 16 124 64 13 65Z"/>
+  <path fill="#fff5da" d="M33 42H103Q117 51 104 60H33Q20 51 33 42Z"/>
+  <circle cx="38" cy="51" r="6" fill="#71cbe6"/>
+  <circle cx="99" cy="51" r="6" fill="#71cbe6"/>
+  <path fill="#b4c3ed" d="M24 89L32 72 105 71 113 88Z"/>
+  <path d="M50 51h36M44 81h3m41 0h3m-76-4h1m106-1h1"/>
+  <path stroke="#fff4eb" d="M20 25h10m-9 7h15m69-7h14m-18 7h17"/>
+ </g>
+ <text x="69" y="36" font-family="Arial, sans-serif" font-weight="900" font-size="19" text-anchor="middle" fill="#35315e">TOKYO</text>
+</svg>

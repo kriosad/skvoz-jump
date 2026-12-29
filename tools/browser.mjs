@@ -39,6 +39,26 @@ async function openGame(context, link) {
 async function desktop() {
     const context = await browser.newContext({viewport:{width:1366, height:900}, reducedMotion:'reduce'})
     let page = await openGame(context, url)
+    const margins = await page.evaluate(() => {
+        // Check the actual shipped silhouettes, including the bottom of both shoes.
+        return ['.hero', '.loser'].map(selector => {
+            const image = document.querySelector(selector)
+            const canvas = document.createElement('canvas')
+            const w = canvas.width = image.naturalWidth
+            const h = canvas.height = image.naturalHeight
+            const ctx = canvas.getContext('2d')
+            ctx.drawImage(image, 0, 0)
+            const pixels = ctx.getImageData(0, 0, w, h).data
+            let margin = Infinity
+            for (let i = 0; i < w * h; i++) {
+                if (pixels[4 * i + 3] < 128) continue
+                const x = i % w, y = Math.floor(i / w)
+                margin = Math.min(margin, x, y, w - x - 1, h - y - 1)
+            }
+            return margin
+        })
+    })
+    assert.ok(margins.every(value => Number.isFinite(value) && value >= 3))
     await screenshot(page, 'desktop')
     await page.screenshot({path: path.join(output, 'screenshot.jpg'), quality: 94})
     await page.keyboard.press('Space')
@@ -80,6 +100,7 @@ async function desktop() {
     })
     assert.ok(fall.picked && !fall.reversed && fall.ticks < 60 && fall.bottom >= 808 && fall.bottom < 825)
     await page.waitForSelector('#result:visible')
+    assert.ok(await page.isVisible('#result .approved'))
     const score = Number(await page.textContent('#result .score'))
     assert.ok(score > 0)
     // In a fresh test context substitute an unavailable clipboard. No OS clipboard writes.

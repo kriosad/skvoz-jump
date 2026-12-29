@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="264" viewBox="0 0 120 110">
+ <g stroke="#2b3c58" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+  <path fill="none" d="M32 47Q17 49 15 30M80 48Q102 51 105 36M48 70L56 80 40 95M71 69L83 78 98 63"/>
+  <path fill="#ffefe5" d="M16 33Q1 33 6 23L11 23Q5 9 15 12L19 23Q26 17 24 26ZM102 39Q92 37 95 29L100 31 103 18Q112 14 110 29Q118 25 115 33Q111 42 102 39Z"/>
+  <path fill="#f8b13f" d="M46 91L36 85Q25 88 23 98L45 105 53 98ZM91 68L99 56 105 59Q116 74 107 80L100 76Z"/>
+  <path fill="none" d="M25 95L46 101M97 61L109 76"/>
+  <path fill="#fff" d="M41 24Q42 2 61 7Q71 9 71 24L64 25Q63 7 50 17L49 25Z"/>
+  <path fill="#47ba84" d="M26 25L80 15 94 23 96 65 80 77 25 74Z"/>
+  <path fill="#96de60" d="M25 34L82 26 81 76 26 74Z"/>
+  <path fill="#d0ed75" d="M25 25L81 15 94 23 82 32 24 40Z"/>
+  <path d="M30 43L75 38 73 45Q60 57 53 43Q48 56 34 50Z" fill="#263559"/>
+  <path d="M50 54q6 4 11-2" fill="none" stroke-width="2.6"/>
+  <path stroke="#fff" stroke-width="2" d="M37 47l3-3m23 1 4-4"/>
+  <path d="M8 56l10-2m-5 12 6-5M91 9l8-5M84 9l1-5M67 93l4 10m3-16 7 7" stroke="#6357b5" stroke-width="3"/>
+ </g>
+ <text x="54" y="69" font-family="Arial, sans-serif" font-size="13.8" font-weight="900" fill="#23345d" text-anchor="middle">КУПЕР</text>
+</svg>

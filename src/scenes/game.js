@@ -2,23 +2,13 @@ import Phaser from '../lib/phaser.js'
 import { touchesStar } from '../game/star.js'
 import { recordRun, records } from '../game/records.js'
 
+import { planDoodle, doodleOpacity } from '../game/decor.js'
 import { course, WIDTH, HEIGHT } from '../game/course.js'
 import { runner, step, STEP, STAR_POINTS, enemyX, hitsEnemy, hasFallen } from '../game/physics.js'
 
 import { screen } from './screen.js'
 const JUMP_SOUND_VOLUME = 0.2048
 const COLLECT_SOUND_VOLUME = 0.288
-const DECAL_KEYS = [
-    'decal-crown',
-    'decal-horseshoe',
-    'decal-cloud',
-    'decal-star-small',
-    'decal-star-outline',
-    'decal-arrow',
-    'decal-doll',
-    'decal-horse',
-    'decal-stamp'
-]
 
 export default class Game extends Phaser.Scene
 {
@@ -48,11 +38,7 @@ export default class Game extends Phaser.Scene
     create()
     {
         this.cameras.main.setOrigin(0, 0).setZoom(this.scale.width / WIDTH)
-        this.doodles = this.add.group()
-        this.addDoodle(100, 494, 'decal-stamp')
-        for (let i = 0; i < 8; i++) {
-            this.addDoodle(i % 2 ? 110 : 358, 720 - i * 142, DECAL_KEYS[i])
-        }
+        this.doodleCount = 0
 
         this.player = this.add.image(240, 610, 'player').setDisplaySize(82, 118).setDepth(5)
         this.twin = this.add.image(-240, 610, 'player').setDisplaySize(82, 118).setDepth(5)
@@ -87,10 +73,10 @@ export default class Game extends Phaser.Scene
         this.twin.setPosition(hero.x + (hero.x < WIDTH / 2 ? WIDTH : -WIDTH), hero.y)
             .setFlipX(this.player.flipX).setRotation(this.player.rotation)
         this.cameras.main.scrollY = hero.scroll
-        this.recycleDecor()
         this.populate()
         let hit = false
         for (const row of this.rows) {
+            if (row.doodle) row.doodle.image.setAlpha(doodleOpacity(row.doodle, hero))
             if (row.enemy) {
                 const enemy = row.enemy
                 enemy.image.x = enemyX(enemy, this.elapsed)
@@ -113,6 +99,7 @@ export default class Game extends Phaser.Scene
         const bottom = this.hero.scroll + HEIGHT
         while (this.rows.length && this.rows[0].y > bottom + 120) {
             const row = this.rows.shift()
+            row.doodle?.image.destroy()
             row.star?.destroy()
             row.enemy?.image.destroy()
             row.image.destroy()
@@ -122,6 +109,17 @@ export default class Game extends Phaser.Scene
         while (!this.rows.length || this.rows.at(-1).y > this.hero.scroll - 270) {
             const row = this.route.next().value
             this.rows.push(row)
+            const below = this.rows.at(-2)
+            if (below) {
+                below.doodle = planDoodle(below, this.rows, this.seed, this.doodleCount)
+                if (below.doodle) {
+                    const d = below.doodle
+                    d.image = this.add.image(d.x, d.y, 'decal-' + d.key)
+                        .setDisplaySize(d.width, d.height).setAngle(d.angle).setDepth(-1)
+                        .setAlpha(doodleOpacity(d, this.hero))
+                    this.doodleCount++
+                }
+            }
             for (const p of row.spring ? [row, row.spring] : [row]) {
                 p.image = this.add.image(p.x, p.y, 'platform-' + p.kind).setOrigin(0.5, 0)
                 p.image.setScale(p.width / p.image.width)
@@ -279,49 +277,4 @@ export default class Game extends Phaser.Scene
             }
         }
     }
-
-    recycleDecor()
-    {
-        const scrollY = this.cameras.main.scrollY
-        this.doodles.children.iterate(child =>
-        {
-            if (child.y < scrollY + HEIGHT + 90)
-            {
-                return
-            }
-
-            child.x = Phaser.Math.Between(38, 442)
-            child.y = scrollY - Phaser.Math.Between(70, 210)
-            child.setAngle(Phaser.Math.Between(-8, 8))
-        })
-    }
-
-    addDoodle(x, y, forcedKey = null)
-    {
-        const key = forcedKey || Phaser.Utils.Array.GetRandom(DECAL_KEYS)
-        const decal = this.add.image(x, y, key)
-            .setDepth(-1)
-            .setAlpha(key === 'decal-stamp' ? 0.59 : 0.43)
-            .setScale(this.getDecalScale(key))
-            .setAngle(Phaser.Math.Between(-7, 7))
-        this.doodles.add(decal)
-    }
-
-    getDecalScale(key)
-    {
-        if (key === 'decal-horse')
-        {
-            return 0.25
-        }
-        if (key === 'decal-stamp')
-        {
-            return 0.32
-        }
-        if (key.includes('star'))
-        {
-            return 0.28
-        }
-        return 0.29
-    }
-
 }
