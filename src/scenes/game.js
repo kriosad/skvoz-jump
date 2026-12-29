@@ -184,7 +184,7 @@ export default class Game extends Phaser.Scene
         panel.querySelector('.goal').textContent = this.target == null ? 'Рекорд ' + records().score : 'Цель ' + this.target
         bind('.pause', () => this.togglePause())
         bind('.home', () => {
-            this.gameMusic?.destroy()
+            recordRun(this.score, this.starsCollected)
             this.tweens.resumeAll()
             this.scene.start('menu')
         })
@@ -196,6 +196,7 @@ export default class Game extends Phaser.Scene
         if (this.cache.audio.exists('music'))
         {
             this.gameMusic = this.sound.add('music', { loop: true, volume: 0.42 })
+            this.events.once('shutdown', () => this.gameMusic?.destroy())
             if (this.musicStarted)
             {
                 this.gameMusic.play()
@@ -245,7 +246,6 @@ export default class Game extends Phaser.Scene
         this.registry.set('best', recordRun(this.score, this.starsCollected))
         this.registry.set('final-score', this.score)
         this.registry.set('final-stars', this.starsCollected)
-        this.gameMusic?.destroy()
         this.scene.start('game-over', { seed: this.seed, target: this.target })
     }
 

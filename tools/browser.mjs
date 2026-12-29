@@ -40,6 +40,7 @@ async function desktop() {
     const context = await browser.newContext({viewport:{width:1366, height:900}, reducedMotion:'reduce'})
     let page = await openGame(context, url)
     await screenshot(page, 'desktop')
+    await page.screenshot({path: path.join(output, 'screenshot.jpg'), quality: 94})
     await page.keyboard.press('Space')
     await gameReady(page)
     const start = await route(page)
@@ -62,7 +63,7 @@ async function desktop() {
     // discrete simulation ticks, independent of host timing or refresh rate.
     const fall = await page.evaluate(() => {
         const s = gameScene
-        const firstStar = s.rows.find(row => row.star)?.star
+        const firstStar = s.rows[0].star = s.add.image(0, 0, 'star').setDisplaySize(36, 35)
         s.hero.y = 80
         s.hero.vy = 120
         s.hero.scroll = -208
@@ -134,29 +135,32 @@ async function mobile() {
     await touch('touchEnd')
     await page.waitForFunction(() => gameScene.moveDirection === 0)
     await page.tap('#hud .audio')
+    assert.equal(await page.getAttribute('#hud .audio', 'aria-pressed'), 'false')
     await page.tap('#hud .pause')
     await page.waitForSelector('.overlay:visible')
     await page.tap('#hud .play')
     await page.waitForFunction(() => !gameScene.isPaused)
+    await page.evaluate(() => new Promise(resolve => {
+        gameScene.events.once('create', () => resolve())
+        gameScene.scene.restart({ seed:2, target:3500, startMusic:true })
+    }))
     await page.evaluate(() => {
-        // Start a clean replay. Drive only the movement input on each tick.
-        gameScene.scene.restart({ seed:2, target:3500 })
-    })
-    await page.waitForFunction(() => gameScene.elapsed < 0.15 && gameScene.sys.isActive())
-    await page.evaluate(() => {
+        // Drive only horizontal input. Track landings directly so that
+        // variable frame rates cannot skip the first few ticks of a bounce.
         const s = gameScene
-        let intended = 0, frames = 0
+        let intended = 0
+        const bounce = s.bounce.bind(s)
+        s.bounce = platform => {
+            bounce(platform)
+            intended = platform.index + 1
+        }
         const auto = () => {
             const row = s.rows.find(row => row.index === intended)
             const dx = (row.x - s.hero.x + 720) % 480 - 240
             s.moveDirection = Math.abs(dx) < 6 ? 0 : Math.sign(dx)
-            if (s.hero.vy < -680 && frames > 8) {
-                intended = s.rows.find(p => Math.abs(p.y - s.hero.y - 55) < 50).index + 1
-                frames = 0
-            }
-            frames++
             if (intended >= 8 && s.hero.vy > -130) {
                 s.events.off('preupdate', auto)
+                s.bounce = bounce
                 s.moveDirection = 0
                 window.climbed = true
             }
