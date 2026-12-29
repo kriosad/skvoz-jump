@@ -55,5 +55,5 @@ node tools/check.mjs
 - За основу взят [проект Emad Khezri](https://github.com/emadkhezri/doodle-jump-clone-in-phaser). [Phaser 3.60.0, MIT](src/lib/PHASER-LICENSE.md).
 - Kenney Vleugels, [Jumper Pack](https://kenney.nl/assets/jumper-pack) и [Digital Audio](https://kenney.nl/assets/digital-audio), [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 - [Pangolin](assets/fonts/Pangolin-OFL.txt) и [Russo One](assets/fonts/RussoOne-OFL.txt) распространяются по SIL Open Font License.
-- Герой, неваляшка, рисунки и прежняя музыка — из `assets/Skvoz/`. Для музыки отдельная лицензия в истории проекта не указана. Новая векторная графика — в `assets/ink/`. Пересобрать обложку и иконку можно командой `node tools/preview.mjs`.
+- Герой, неваляшка, рисунки и прежняя музыка — из `assets/Skvoz/`. Новая векторная графика — в `assets/ink/`. Пересобрать обложку и иконку можно командой `node tools/preview.mjs`.
 - На ритм игры повлияли [интервью авторов Doodle Jump](https://www.pocketgamer.biz/bouncing-ever-upwards-the-making-of-doodle-jump/) и [разбор прыжка по видео](https://dragonflytraining.wordpress.com/2014/10/21/how-high-does-doodle-jump/). Мемные отсылки — [АУФ](https://the-flow.ru/news/sqwoz-bab-auf) и [коллекционные неваляшки](https://bandlink.media/spotlight/sqwozbab).
