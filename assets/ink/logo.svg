@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 242">
+  <defs>
+    <!-- Inked by hand in two overlapping rows. -->
+    <path id="top" fill-rule="evenodd" d="
+      M88 27Q60 11 35 23Q12 33 18 58Q21 71 50 76Q62 80 50 84Q39 87 18 75L10 101Q42 117 67 106Q90 98 85 72Q82 57 53 51Q40 48 52 44Q61 42 79 52Z
+      M92 21L123 20L122 54L148 16L181 21L147 63L173 104L140 110L120 77L118 108L87 108Z
+      M170 23L203 19L214 76L234 22L264 24L228 111L193 108Z
+      M301 18C361 19 350 113 296 112C237 111 244 18 301 18Z
+      M299 45C282 44 277 85 294 86C310 87 317 45 299 45Z
+      M344 23L419 19L421 41L379 84L419 81L417 110L337 108L339 85L380 46L343 50Z"/>
+    <path id="bottom" fill-rule="evenodd" d="
+      M79 107L150 104L146 167C144 222 66 217 57 180L85 163Q96 191 110 171L113 134L77 137Z
+      M155 108L190 105L185 162C184 183 211 183 212 160L214 110L247 107L243 165C238 223 146 218 151 161Z
+      M251 109L283 105L300 147L321 104L354 105L355 203L325 206L324 157L309 190L287 192L277 159L273 205L242 203Z
+      M363 106Q448 91 442 141Q438 179 393 179L391 206L357 204Z
+      M396 132L394 154C416 154 419 127 396 132Z"/>
+    <g id="both"><use href="#top"/><use href="#bottom"/></g>
+    <pattern id="dot" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="#ee7916"/>
+    </pattern>
+    <clipPath id="lower"><use href="#bottom"/></clipPath>
+  </defs>
+  <g transform="translate(22 7) skewX(-6)" stroke-linejoin="round" stroke-linecap="round">
+    <g stroke="white" fill="white" stroke-width="24">
+      <use href="#both"/><use href="#both" x="-4" y="10"/>
+    </g>
+    <g stroke="#191828" fill="#191828">
+      <use href="#both" x="-4" y="10" stroke-width="13"/>
+      <use href="#both" stroke-width="14"/>
+      <use href="#top" stroke-width="6" fill="#fffdf3"/>
+      <use href="#bottom" stroke-width="10" fill="#ffbb16"/>
+      <use href="#bottom" stroke-width="6" fill="#ffdc27"/>
+    </g>
+    <g clip-path="url(#lower)">
+      <path d="M56 185Q241 161 449 176V212H56" fill="url(#dot)" opacity=".75"/>
+      <path d="M55 202Q272 185 441 189V219H55" fill="#ff9e14"/>
+      <use href="#bottom" stroke="#191828" stroke-width="6" fill="none"/>
+    </g>
+    <path d="M90 115L119 114M131 114h6M165 117l-2 23M263 118l11-1M329 114h14M373 116l16-1M397 115h4"
+      fill="none" stroke="#fff9cc" stroke-width="5"/>
+    <path d="M30 46q7-13 22-13M102 32l-1 29M265 61q2-18 17-26M350 34l29-2" stroke="#d6e0ee" stroke-width="5" fill="none"/>
+  </g>
+</svg>

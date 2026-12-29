@@ -1,6 +1,6 @@
 import Phaser from '../lib/phaser.js'
 import { leaveChallenge, shareRun } from '../game/challenge.js'
-import { screen } from './screen.js'
+import { screen, showBest } from './screen.js'
 
 export default class GameOver extends Phaser.Scene {
     constructor() {
@@ -14,9 +14,9 @@ export default class GameOver extends Phaser.Scene {
         const { panel, bind } = screen(this, 'result', () => {
             this.scene.start('game', { seed, target, startMusic: true })
         })
-        panel.querySelector('h2').textContent = best.improved ? 'Новый рекорд!' : 'Приземлились!'
+        panel.querySelector('h2').textContent = best.improved ? 'Новый рекорд!' : 'Допрыгался!'
         panel.querySelector('.score').textContent = score
-        panel.querySelector('.best').textContent = `Рекорд  ${best.score}  ·  ★ ${best.stars}`
+        showBest(panel, best)
         panel.querySelector('.stars').textContent = stars
         panel.querySelector('.target').textContent = target == null ? '' :
             score > target ? `Вызов выигран! Цель — ${target}` :

@@ -1,48 +1,67 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="ru">
 <head>
-    <title>Skvoz Jump</title>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <script src="src/lib/phaser-3.60.0.js"></script>
-    <link rel="stylesheet" href="style.css">
-    <!-- HTML Meta Tags -->
     <title>Skvoz Jump</title>
-    <meta name="description"
-        content="A small doodle-style endless jumper built with Phaser 3.">
-    <meta property="og:url" content="https://emadkhezri.github.io/doodle-jump-clone-in-phaser">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Skvoz Jump">
-    <meta property="og:description"
-        content="A small doodle-style endless jumper built with Phaser 3.">
-    <meta property="og:image"
-        content="https://emadkhezri.github.io/doodle-jump-clone-in-phaser/assets/Preview/screenshot.jpg">
-
+    <link rel="stylesheet" href="style.css">
+    <script defer src="src/lib/phaser-3.60.0.js"></script>
+    <script type="module" src="src/main.js"></script>
 </head>
-
 <body>
     <main>
+        <aside aria-hidden="true">
+            <img class="crown" src="assets/ink/crown.svg" alt="">
+            <img class="shades" src="assets/ink/shades.svg" alt="">
+        </aside>
         <div id="stage"></div>
+        <div id="loading">Загрузка…</div>
         <section id="menu" hidden>
-            <div class="best"></div>
-            <h1>SKVOZ<br>JUMP</h1>
-            <img class="hero" src="assets/Skvoz/player.png" alt="">
+            <div class="top">
+                <div class="best"></div>
+                <button class="audio" aria-label="Звук"></button>
+            </div>
+            <h1><img src="assets/ink/logo.svg" alt="Skvoz Jump"></h1>
+            <div class="art">
+                <span class="auf">АУФ!</span>
+                <img class="hero" src="assets/Skvoz/player.png" alt="">
+                <img class="platform" src="assets/ink/green.svg" alt="">
+            </div>
             <div class="target"></div>
             <button class="play">Играть</button>
-            <button class="random">Обычная игра</button>
-            <div class="hint">← → или A / D · Пробел для старта</div>
+            <button class="random link">Обычная игра</button>
+            <div class="hint">
+                <span class="desktop"><kbd>←</kbd> <kbd>→</kbd> или <kbd>A</kbd> <kbd>D</kbd> — движение<br><kbd>Пробел</kbd> — старт</span>
+                <span class="mobile">Удерживай левую или правую<br>половину экрана</span>
+            </div>
         </section>
+        <div id="hud" hidden>
+            <div class="top">
+                <div class="points"><b>0</b><div class="goal"></div></div>
+                <div class="count">0</div>
+                <button class="audio" aria-label="Звук"></button>
+                <button class="pause" aria-label="Пауза"></button>
+            </div>
+            <div class="overlay" hidden>
+                <h2>Пауза</h2>
+                <button class="play">Продолжить</button>
+                <button class="home link">В меню</button>
+            </div>
+        </div>
         <section id="result" hidden>
-            <div class="best"></div>
+            <div class="top"><div class="best"></div><button class="audio" aria-label="Звук"></button></div>
+            <img class="loser" src="assets/Skvoz/monster_nevalyashka.png" alt="">
             <h2></h2>
             <div class="score"></div>
-            <div>★ <span class="stars"></span></div>
+            <div class="stars count"></div>
             <div class="target"></div>
             <button class="play">Ещё раз</button>
             <button class="share">Бросить вызов</button>
             <div class="status" role="status"></div>
-            <button class="random">Новая трасса</button>
-            <button class="home">В меню</button>
+            <div class="more">
+                <button class="random link">Новая трасса</button>
+                <button class="home link">В меню</button>
+            </div>
         </section>
     </main>
     <dialog>
@@ -51,7 +70,5 @@
             <button>Закрыть</button>
         </form>
     </dialog>
-    <script type="module" src="src/main.js"></script>
 </body>
-
 </html>
