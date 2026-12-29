@@ -2,31 +2,11 @@ import Phaser from '../lib/phaser.js'
 import { touchesStar } from '../game/star.js'
 import { recordRun } from '../game/records.js'
 
+import { course, WIDTH, HEIGHT } from '../game/course.js'
+import { runner, step, STEP, STAR_POINTS, enemyX, hitsEnemy, hasFallen } from '../game/physics.js'
+
 const FONT = '"Comic Sans MS", "Marker Felt", cursive'
-const GAME_WIDTH = 480
-const GAME_HEIGHT = 800
-const PLAYER_SPEED = 265
-const JUMP_SPEED = -690
-const SPRING_JUMP_SPEED = -940
-const PLAYER_SCALE_UP = 0.29
-const PLAYER_SCALE_DOWN = 0.277
-const PLATFORM_SCALE = 0.306
-const SPRING_PLATFORM_SCALE = 0.288
-const STAR_SCALE = 0.162
 const HUD_STAR_SCALE = 0.198
-const MIN_PLATFORM_X = 62
-const MAX_PLATFORM_X = 418
-const MAX_REACHABLE_DX = 155
-const CROSS_SCREEN_CHANCE = 0.24
-const WRAP_PLATFORM_CHANCE = 0.14
-const MIN_PLATFORM_GAP = 92
-const MAX_PLATFORM_GAP = 128
-const CROSS_MIN_PLATFORM_GAP = 70
-const CROSS_MAX_PLATFORM_GAP = 94
-const PLATFORM_BODY_WIDTH = 268
-const PLATFORM_BODY_HEIGHT = 14
-const PLATFORM_BODY_OFFSET_X = 84
-const PLATFORM_BODY_OFFSET_Y = 81
 const JUMP_SOUND_VOLUME = 0.2048
 const COLLECT_SOUND_VOLUME = 0.288
 const DECAL_KEYS = [
@@ -43,15 +23,6 @@ const DECAL_KEYS = [
 
 export default class Game extends Phaser.Scene
 {
-    score = 0
-    starsCollected = 0
-    startY = 0
-    highestY = 0
-    moveDirection = 0
-    isPaused = false
-    musicStarted = false
-    nextEnemyScore = 900
-
     constructor()
     {
         super({ key: 'game' })
@@ -65,7 +36,13 @@ export default class Game extends Phaser.Scene
         this.moveDirection = 0
         this.isPaused = false
         this.musicStarted = Boolean(data?.startMusic)
-        this.nextEnemyScore = 900
+        this.seed = data?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]
+        this.route = course(this.seed)
+        this.hero = runner()
+        this.elapsed = 0
+        this.accumulator = 0
+        this.rows = []
+        this.platforms = []
     }
 
     preload()
@@ -96,93 +73,90 @@ export default class Game extends Phaser.Scene
 
     create()
     {
-        this.createWorld()
-        this.createPlayer()
-        this.createStars()
+        this.background = this.add.tileSprite(240, 400, WIDTH, HEIGHT, 'paper-bg').setScrollFactor(0).setDepth(-5)
+        this.doodles = this.add.group()
+        this.addDoodle(118, -180, 'decal-stamp')
+        for (let i = 0; i < 9; i++) this.addDoodle(Phaser.Math.Between(42, 438), 160 - i * 185)
+
+        this.player = this.add.image(240, 610, 'player').setScale(0.29).setDepth(5)
+        this.twin = this.add.image(-240, 610, 'player').setScale(0.29).setDepth(5)
+        this.populate()
         this.createInput()
         this.createHud()
         this.createAudio()
     }
 
-    update()
+    update(time, delta)
     {
-        if (this.isPaused || this.finished)
-        {
-            return
+        if (this.isPaused || this.finished) return
+        const left = this.cursors.left.isDown || this.keys.A.isDown
+        const right = this.cursors.right.isDown || this.keys.D.isDown
+        const direction = Number(right) - Number(left) || this.moveDirection
+        this.accumulator += Math.min(delta, 100) / 1000
+        while (this.accumulator >= STEP && !this.finished) {
+            this.accumulator -= STEP
+            this.tick(direction)
         }
-
-        this.recyclePlatforms()
-        this.recycleEnemies()
         this.recycleDecor()
-        this.updateControls()
-        this.updatePlayerPose()
-        this.horizontalWrap(this.player)
-        this.cameras.main.scrollY = Math.min(this.cameras.main.scrollY, this.player.y - 315)
-        this.updateScore()
-        for (const star of [...this.stars.getChildren()]) {
-            if (star.y > this.cameras.main.scrollY + GAME_HEIGHT + 32) star.destroy()
-            else if (touchesStar(this.player, star)) this.handleCollectStar(this.player, star)
-        }
-        this.checkGameOver()
     }
 
-    createWorld()
+    tick(direction)
     {
-        this.background = this.add.tileSprite(240, 400, 480, 800, 'paper-bg')
-            .setScrollFactor(0)
-            .setDepth(-5)
+        const hero = this.hero
+        this.elapsed += STEP
+        const landing = step(hero, direction, this.platforms)
+        if (landing) this.bounce(landing)
 
-        this.doodles = this.add.group()
-        this.addDoodle(118, -180, 'decal-stamp')
-        for (let i = 0; i < 9; i++)
-        {
-            this.addDoodle(Phaser.Math.Between(42, 438), 160 - i * 185)
-        }
-
-        this.platforms = this.physics.add.staticGroup()
-        const platformRows = [700, 570, 445, 320, 195, 70]
-        let lastX = 240
-        platformRows.forEach((y, index) =>
-        {
-            const x = index === 0 ? lastX : this.getReachablePlatformX(lastX)
-            this.spawnPlatform(x, y, false)
-            lastX = x
-        })
-    }
-
-    createPlayer()
-    {
-        this.player = this.physics.add.sprite(240, 610, 'player').setScale(PLAYER_SCALE_UP)
-        this.player.setDepth(5)
-        this.player.setDragX(1100)
-        this.player.setMaxVelocity(PLAYER_SPEED, 900)
-        this.player.body.checkCollision.up = false
-        this.player.body.checkCollision.left = false
-        this.player.body.checkCollision.right = false
-        this.player.body.setSize(132, 190)
-        this.player.body.setOffset(75, 190)
-
-        this.startY = this.player.y
-        this.highestY = this.player.y
-
-        this.physics.add.collider(this.player, this.platforms, this.handlePlatformCollision, undefined, this)
-        this.enemies = this.physics.add.group({ allowGravity: false, immovable: true })
-        this.physics.add.overlap(this.player, this.enemies, this.handleEnemyHit, undefined, this)
-
-
-    }
-
-    createStars()
-    {
-        this.stars = this.add.group()
-
-        this.platforms.getChildren().slice(1).forEach(platform =>
-        {
-            if (Phaser.Math.FloatBetween(0, 1) < 0.55)
-            {
-                this.addStarAbove(platform)
+        if (direction) this.player.setFlipX(direction < 0)
+        this.player.setPosition(hero.x, hero.y).setRotation(direction * 0.105)
+        this.twin.setPosition(hero.x + (hero.x < WIDTH / 2 ? WIDTH : -WIDTH), hero.y)
+            .setFlipX(this.player.flipX).setRotation(this.player.rotation)
+        this.cameras.main.scrollY = hero.scroll
+        this.background.tilePositionY = hero.scroll * 0.45
+        this.populate()
+        let hit = false
+        for (const row of this.rows) {
+            if (row.enemy) {
+                row.enemy.image.x = enemyX(row.enemy, this.elapsed)
+                hit ||= hitsEnemy(hero, row.enemy, this.elapsed)
             }
-        })
+            if (row.star && (touchesStar(this.player, row.star) || touchesStar(this.twin, row.star))) {
+                this.collect(row.star)
+                row.star = null
+            }
+        }
+        this.score = Math.floor((610 - hero.highest) * 1.45) + this.starsCollected * STAR_POINTS
+        this.scoreText.setText(String(this.score))
+        if (hit || hasFallen(hero)) this.finish()
+    }
+
+    populate()
+    {
+        const bottom = this.hero.scroll + HEIGHT
+        while (this.rows.length && this.rows[0].y > bottom + 120) {
+            const row = this.rows.shift()
+            row.star?.destroy()
+            row.enemy?.image.destroy()
+            row.image.destroy()
+            row.spring?.image.destroy()
+            this.platforms.splice(0, row.spring ? 2 : 1)
+        }
+        while (!this.rows.length || this.rows.at(-1).y > this.hero.scroll - 270) {
+            const row = this.route.next().value
+            this.rows.push(row)
+            for (const p of row.spring ? [row, row.spring] : [row]) {
+                p.image = this.add.image(p.x, p.y, 'platform-' + p.kind).setOrigin(0.5, 0)
+                p.image.setScale(p.width / p.image.width)
+                this.platforms.push(p)
+            }
+            if (row.star) {
+                row.star = this.add.image(row.star.x, row.star.y, 'star').setDisplaySize(36, 35).setDepth(4)
+            }
+            if (row.enemy) {
+                row.enemy.image = this.add.image(row.enemy.x, row.enemy.y, 'monster-nevalyashka')
+                    .setDisplaySize(66, 89).setDepth(3)
+            }
+        }
     }
 
     createInput()
@@ -200,8 +174,20 @@ export default class Game extends Phaser.Scene
         })
         this.input.on('pointerup', () => { this.moveDirection = 0 })
         this.input.on('pointerupoutside', () => { this.moveDirection = 0 })
-        this.input.keyboard.on('keydown-P', () => this.togglePause())
-        this.input.keyboard.on('keydown-M', () => this.toggleMute())
+        const shortcut = event => {
+            if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
+            if (event.code === 'KeyP') this.togglePause()
+            if (event.code === 'KeyM') this.toggleMute()
+        }
+        const pause = () => {
+            if (!this.isPaused && !this.finished) this.togglePause()
+        }
+        window.addEventListener('keydown', shortcut)
+        window.addEventListener('blur', pause)
+        this.events.once('shutdown', () => {
+            window.removeEventListener('keydown', shortcut)
+            window.removeEventListener('blur', pause)
+        })
     }
 
     createHud()
@@ -267,285 +253,28 @@ export default class Game extends Phaser.Scene
         }
     }
 
-    spawnPlatform(x, y, allowBrown = true)
+    bounce(platform)
     {
-        const kind = this.pickPlatformKind(allowBrown)
-        const key = this.getPlatformTexture(kind)
-        const platform = this.platforms.create(x, y, key)
-        platform.setScale(kind === 'spring' ? SPRING_PLATFORM_SCALE : PLATFORM_SCALE)
-        platform.setData('kind', kind)
-        platform.setData('broken', false)
-        this.setPlatformBody(platform)
-        return platform
-    }
-
-    recyclePlatforms()
-    {
-        const scrollY = this.cameras.main.scrollY
-        this.platforms.children.iterate(child =>
-        {
-            const platform = child
-            if (platform.y < scrollY + GAME_HEIGHT + 80)
-            {
-                return
-            }
-
-            const anchor = this.findHighestActivePlatform(platform)
-            const nextSpot = this.getNextPlatformSpot(anchor?.x ?? this.player.x, anchor?.y ?? scrollY)
-            const x = nextSpot.x
-            const y = nextSpot.y
-            const kind = this.pickPlatformKind(true)
-            platform.setTexture(this.getPlatformTexture(kind))
-            platform.setScale(kind === 'spring' ? SPRING_PLATFORM_SCALE : PLATFORM_SCALE)
-            platform.setData('kind', kind)
-            platform.setData('broken', false)
-            platform.enableBody(true, x, y, true, true)
-            this.setPlatformBody(platform)
-
-            if (Phaser.Math.FloatBetween(0, 1) < 0.45)
-            {
-                this.addStarAbove(platform)
-            }
-        })
-    }
-
-    pickPlatformKind(allowSpecial)
-    {
-        if (!allowSpecial)
-        {
-            return 'green'
-        }
-
-        const roll = Phaser.Math.FloatBetween(0, 1)
-        if (this.score > 650 && roll < 0.12)
-        {
-            return 'spring'
-        }
-        if (this.score > 450 && roll < 0.28)
-        {
-            return 'brown'
-        }
-        return 'green'
-    }
-
-    getPlatformTexture(kind)
-    {
-        if (kind === 'brown')
-        {
-            return 'platform-brown'
-        }
-        if (kind === 'spring')
-        {
-            return 'platform-spring'
-        }
-        return 'platform-green'
-    }
-
-    setPlatformBody(platform)
-    {
-        if (platform.getData('kind') === 'spring')
-        {
-            platform.body.setSize(320, 32)
-            platform.body.setOffset(39, 58)
-            platform.refreshBody()
-            return
-        }
-
-        platform.body.setSize(PLATFORM_BODY_WIDTH, PLATFORM_BODY_HEIGHT)
-        platform.body.setOffset(PLATFORM_BODY_OFFSET_X, PLATFORM_BODY_OFFSET_Y)
-        platform.refreshBody()
-    }
-
-    findHighestActivePlatform(excludedPlatform)
-    {
-        let highest = null
-        this.platforms.getChildren().forEach(platform =>
-        {
-            if (platform === excludedPlatform || !platform.active || !platform.visible)
-            {
-                return
-            }
-
-            if (!highest || platform.y < highest.y)
-            {
-                highest = platform
-            }
-        })
-
-        return highest
-    }
-
-    getReachablePlatformX(anchorX)
-    {
-        const minX = Math.max(MIN_PLATFORM_X, anchorX - MAX_REACHABLE_DX)
-        const maxX = Math.min(MAX_PLATFORM_X, anchorX + MAX_REACHABLE_DX)
-        return Phaser.Math.Between(minX, maxX)
-    }
-
-    getNextPlatformSpot(anchorX, anchorY)
-    {
-        const roll = Phaser.Math.FloatBetween(0, 1)
-        if (roll < WRAP_PLATFORM_CHANCE)
-        {
-            return this.getWrapPlatformSpot(anchorX, anchorY)
-        }
-        if (roll < WRAP_PLATFORM_CHANCE + CROSS_SCREEN_CHANCE)
-        {
-            return this.getCrossScreenPlatformSpot(anchorX, anchorY)
-        }
-
-        return {
-            x: this.getReachablePlatformX(anchorX),
-            y: anchorY - Phaser.Math.Between(MIN_PLATFORM_GAP, MAX_PLATFORM_GAP)
-        }
-    }
-
-    getCrossScreenPlatformSpot(anchorX, anchorY)
-    {
-        const goingRight = anchorX < GAME_WIDTH * 0.5
-        const minX = goingRight ? 300 : MIN_PLATFORM_X
-        const maxX = goingRight ? MAX_PLATFORM_X : 180
-        return {
-            x: Phaser.Math.Between(minX, maxX),
-            y: anchorY - Phaser.Math.Between(CROSS_MIN_PLATFORM_GAP, CROSS_MAX_PLATFORM_GAP)
-        }
-    }
-
-    getWrapPlatformSpot(anchorX, anchorY)
-    {
-        const fromLeft = anchorX < GAME_WIDTH * 0.5
-        return {
-            x: fromLeft ? Phaser.Math.Between(360, MAX_PLATFORM_X) : Phaser.Math.Between(MIN_PLATFORM_X, 120),
-            y: anchorY - Phaser.Math.Between(CROSS_MIN_PLATFORM_GAP, CROSS_MAX_PLATFORM_GAP)
-        }
-    }
-
-    handlePlatformCollision(player, platform)
-    {
-        if (player.body.velocity.y < 0 || player.body.bottom > platform.body.top + 22)
-        {
-            return
-        }
-
-        const isSpring = platform.getData('kind') === 'spring'
-        player.setVelocityY(isSpring ? SPRING_JUMP_SPEED : JUMP_SPEED)
-        player.setTexture('player')
-        player.setAngle(Phaser.Math.Between(-4, 4))
-
-        if (this.cache.audio.exists('jump'))
-        {
-            this.sound.play('jump', { volume: JUMP_SOUND_VOLUME })
-        }
-
-        if (isSpring)
-        {
+        if (this.cache.audio.exists('jump')) this.sound.play('jump', { volume: JUMP_SOUND_VOLUME })
+        const image = platform.image
+        if (platform.broken) {
+            this.tweens.add({ targets: image, alpha: 0, y: image.y + 26, angle: 12, duration: 160 })
+        } else {
             this.tweens.add({
-                targets: platform,
-                scaleY: 0.25,
-                yoyo: true,
-                duration: 90
-            })
-        }
-
-        if (platform.getData('kind') === 'brown' && !platform.getData('broken'))
-        {
-            platform.setData('broken', true)
-            this.tweens.add({
-                targets: platform,
-                alpha: 0,
-                y: platform.y + 26,
-                duration: 150,
-                onComplete: () =>
-                {
-                    platform.disableBody(true, true)
-                    platform.alpha = 1
-                }
+                targets: image, scaleY: image.scaleY * (platform.kind === 'spring' ? 0.55 : 0.83),
+                yoyo: true, duration: 85
             })
         }
     }
 
-    addStarAbove(platform)
+    collect(star)
     {
-        const star = this.stars.create(platform.x + Phaser.Math.Between(-22, 22), platform.y - 68, 'star')
-        star.setScale(STAR_SCALE).setDepth(4)
-        return star
-    }
-
-    handleCollectStar(player, star)
-    {
-        star.destroy()
-        this.starsCollected++
-        this.starsText.setText(String(this.starsCollected))
-
-        if (this.cache.audio.exists('collect'))
-        {
-            this.sound.play('collect', { volume: COLLECT_SOUND_VOLUME })
-        }
-    }
-
-    spawnEnemyNear(platform)
-    {
-        const enemy = this.enemies.get(platform.x, platform.y - 82, 'monster-nevalyashka')
-        enemy.setActive(true)
-        enemy.setVisible(true)
-        enemy.setScale(0.23)
-        enemy.setDepth(3)
-        enemy.body.enable = true
-        enemy.body.setSize(170, 150)
-        enemy.body.setOffset(80, 145)
-        enemy.setData('baseX', platform.x)
-        enemy.setData('baseY', platform.y - 82)
-        enemy.setData('range', Phaser.Math.Between(18, 34))
-        enemy.setData('speed', Phaser.Math.FloatBetween(0.0015, 0.0022))
-        this.nextEnemyScore = this.score + Phaser.Math.Between(700, 1050)
-        return enemy
-    }
-
-    recycleEnemies()
-    {
-        const scrollY = this.cameras.main.scrollY
-        this.enemies.children.iterate(enemy =>
-        {
-            if (!enemy.active)
-            {
-                return
-            }
-
-            const baseX = enemy.getData('baseX')
-            const range = enemy.getData('range')
-            const speed = enemy.getData('speed')
-            enemy.x = baseX + Math.sin(this.time.now * speed) * range
-            enemy.y = enemy.getData('baseY')
-
-            if (enemy.y > scrollY + GAME_HEIGHT + 120)
-            {
-                this.enemies.killAndHide(enemy)
-                enemy.body.enable = false
-            }
+        this.starsText.setText(String(++this.starsCollected))
+        this.tweens.add({
+            targets: star, y: star.y - 44, alpha: 0, angle: 75, duration: 210,
+            onComplete: () => star.destroy()
         })
-
-        if (this.score < this.nextEnemyScore || this.enemies.countActive(true) > 0)
-        {
-            return
-        }
-
-        const candidates = this.platforms.getChildren().filter(platform =>
-            platform.active &&
-            platform.visible &&
-            platform.getData('kind') === 'green' &&
-            platform.y < scrollY + 220 &&
-            platform.y > scrollY - 700
-        )
-
-        if (candidates.length > 0)
-        {
-            this.spawnEnemyNear(Phaser.Utils.Array.GetRandom(candidates))
-        }
-    }
-
-    handleEnemyHit()
-    {
-        this.finish()
+        if (this.cache.audio.exists('collect')) this.sound.play('collect', { volume: COLLECT_SOUND_VOLUME })
     }
 
     finish()
@@ -559,40 +288,6 @@ export default class Game extends Phaser.Scene
         this.scene.start('game-over')
     }
 
-    updateControls()
-    {
-        const keyboardDirection =
-            (this.cursors.left.isDown || this.keys.A.isDown ? -1 : 0) +
-            (this.cursors.right.isDown || this.keys.D.isDown ? 1 : 0)
-        const direction = keyboardDirection || this.moveDirection
-
-        this.player.setVelocityX(direction * PLAYER_SPEED)
-        if (direction !== 0)
-        {
-            this.player.setFlipX(direction < 0)
-        }
-    }
-
-    updatePlayerPose()
-    {
-        const vy = this.player.body.velocity.y
-        this.player.setRotation(Phaser.Math.Clamp(this.player.body.velocity.x / 1900, -0.18, 0.18))
-        this.player.setScale(vy < 0 ? PLAYER_SCALE_UP : PLAYER_SCALE_DOWN)
-    }
-
-    updateScore()
-    {
-        this.highestY = Math.min(this.highestY, this.player.y)
-        this.score = Math.max(this.score, Math.floor((this.startY - this.highestY) * 1.45))
-        this.scoreText.setText(String(this.score))
-        this.background.tilePositionY = this.cameras.main.scrollY * 0.45
-    }
-
-    checkGameOver()
-    {
-        if (this.player.y >= this.cameras.main.scrollY + GAME_HEIGHT + 8) this.finish()
-    }
-
     setTouchDirection(pointer)
     {
         if (pointer.y < 126)
@@ -600,13 +295,15 @@ export default class Game extends Phaser.Scene
             return
         }
 
-        this.moveDirection = pointer.x < GAME_WIDTH * 0.5 ? -1 : 1
+        this.moveDirection = pointer.x < WIDTH * 0.5 ? -1 : 1
     }
 
     togglePause()
     {
         this.isPaused = !this.isPaused
-        this.physics.world.isPaused = this.isPaused
+        this.moveDirection = 0
+        if (this.isPaused) this.tweens.pauseAll()
+        else this.tweens.resumeAll()
         this.pauseLabel.setVisible(this.isPaused)
         this.pauseButton.setAlpha(this.isPaused ? 0.55 : 1)
 
@@ -616,7 +313,7 @@ export default class Game extends Phaser.Scene
             {
                 this.gameMusic.pause()
             }
-            else if (!this.sound.mute && this.musicStarted)
+            else if (this.musicStarted)
             {
                 this.gameMusic.resume()
             }
@@ -629,25 +326,12 @@ export default class Game extends Phaser.Scene
         this.muteButton.setText(this.sound.mute ? '×' : '♪')
     }
 
-    horizontalWrap(sprite)
-    {
-        const halfWidth = sprite.displayWidth * 0.5
-        if (sprite.x < -halfWidth)
-        {
-            sprite.x = GAME_WIDTH + halfWidth
-        }
-        else if (sprite.x > GAME_WIDTH + halfWidth)
-        {
-            sprite.x = -halfWidth
-        }
-    }
-
     recycleDecor()
     {
         const scrollY = this.cameras.main.scrollY
         this.doodles.children.iterate(child =>
         {
-            if (child.y < scrollY + GAME_HEIGHT + 90)
+            if (child.y < scrollY + HEIGHT + 90)
             {
                 return
             }
@@ -686,17 +370,4 @@ export default class Game extends Phaser.Scene
         return 0.22
     }
 
-    markerLine(x, y, width)
-    {
-        const g = this.add.graphics()
-        g.lineStyle(5, 0x111111, 1)
-        g.beginPath()
-        g.moveTo(x, y)
-        for (let i = 0; i <= width; i += 20)
-        {
-            g.lineTo(x + i, y + Phaser.Math.Between(-2, 2))
-        }
-        g.strokePath()
-        return g
-    }
 }

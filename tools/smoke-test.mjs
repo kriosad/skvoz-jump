@@ -46,21 +46,7 @@ const requiredSourceMarkers = [
     ['src/scenes/game.js', 'this.input.on(\'pointerdown\''],
     ['src/scenes/game.js', 'this.registry.set(\'final-score\''],
     ['src/scenes/game.js', 'this.registry.set(\'final-stars\''],
-    ['src/scenes/game.js', 'SPRING_JUMP_SPEED'],
-    ['src/scenes/game.js', 'handleEnemyHit'],
-    ['src/scenes/game.js', 'PLATFORM_BODY_OFFSET_Y'],
-    ['src/scenes/game.js', 'platform.refreshBody()'],
-    ['src/scenes/game.js', 'PLAYER_SCALE_UP'],
-    ['src/scenes/game.js', 'PLATFORM_SCALE'],
-    ['src/scenes/game.js', 'STAR_SCALE'],
-    ['src/scenes/game.js', 'MAX_REACHABLE_DX'],
-    ['src/scenes/game.js', 'CROSS_SCREEN_CHANCE'],
-    ['src/scenes/game.js', 'WRAP_PLATFORM_CHANCE'],
-    ['src/scenes/game.js', 'getNextPlatformSpot'],
-    ['src/scenes/game.js', 'getCrossScreenPlatformSpot'],
-    ['src/scenes/game.js', 'getWrapPlatformSpot'],
-    ['src/scenes/game.js', 'findHighestActivePlatform'],
-    ['src/scenes/game.js', 'getReachablePlatformX'],
+    ['src/scenes/game.js', 'this.route = course(this.seed)'],
     ['src/scenes/gameover.js', "this.scene.start('game'"]
 ]
 
