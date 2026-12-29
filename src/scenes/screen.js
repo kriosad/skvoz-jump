@@ -1,3 +1,7 @@
+// WebAudio gain changes are scheduled. Reading the gain immediately can
+// return the old value, especially while the audio context is suspended.
+let muted = false
+
 // Share the native controls between scenes and release listeners on shutdown.
 export function screen(scene, id, start) {
     const panel = document.getElementById(id)
@@ -8,10 +12,11 @@ export function screen(scene, id, start) {
         panel.querySelector(selector).addEventListener('click', action, { signal })
     }
     const audio = panel.querySelector('.audio')
-    const sync = () => audio.setAttribute('aria-pressed', String(!scene.sound.mute))
+    const sync = () => audio.setAttribute('aria-pressed', String(!muted))
     sync()
     bind('.audio', () => {
-        scene.sound.mute = !scene.sound.mute
+        muted = !muted
+        scene.sound.mute = muted
         sync()
     })
     bind('.play', start)
