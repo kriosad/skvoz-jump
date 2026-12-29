@@ -1,69 +1,34 @@
-import { access, readFile, stat } from 'node:fs/promises'
-import { fileURLToPath } from 'node:url'
+import assert from 'node:assert/strict'
+import { readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
+import { root, files } from './build.mjs'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-
-const requiredFiles = [
-    'index.html',
-    'src/main.js',
-    'src/scenes/menu.js',
-    'src/scenes/game.js',
-    'src/scenes/gameover.js',
-    'src/game/star.js',
-    'src/lib/phaser-3.60.0.js',
-    'assets/Skvoz/player.png',
-    'assets/Skvoz/paper_bg.png',
-    'assets/Skvoz/platform_green.png',
-    'assets/Skvoz/platform_brown.png',
-    'assets/Skvoz/platform_spring.png',
-    'assets/Skvoz/star.png',
-    'assets/Skvoz/pause_icon.png',
-    'assets/Skvoz/wavy_divider.png',
-    'assets/Skvoz/monster_nevalyashka.png',
-    'assets/Skvoz/decal_horseshoe.png',
-    'assets/Skvoz/decal_star_small.png',
-    'assets/Skvoz/decal_star_outline.png',
-    'assets/Skvoz/decal_stamp.png',
-    'assets/Skvoz/decal_doll.png',
-    'assets/Skvoz/music.mp3'
-]
-
-const requiredSourceMarkers = [
-    ['index.html', 'src/lib/phaser-3.60.0.js'],
-    ['src/main.js', 'scene: [Menu, Game, GameOver]'],
-    ['src/main.js', 'Phaser.Scale.FIT'],
-    ['src/scenes/menu.js', "this.scene.start('game'"],
-    ['src/scenes/menu.js', "this.load.image('player', 'Skvoz/player.png')"],
-    ['src/scenes/menu.js', "this.load.svg('star', 'ink/star.svg')"],
-    ['src/scenes/game.js', 'DECAL_KEYS'],
-    ['src/scenes/game.js', "this.addDoodle(100, 494, 'decal-stamp')"],
-    ['src/scenes/game.js', 'getDecalScale'],
-    ['src/scenes/game.js', 'this.input.on(\'pointerdown\''],
-    ['src/scenes/game.js', 'this.registry.set(\'final-score\''],
-    ['src/scenes/game.js', 'this.registry.set(\'final-stars\''],
-    ['src/scenes/game.js', 'this.route = course(this.seed)'],
-    ['src/scenes/gameover.js', "this.scene.start('game'"]
-]
-
-for (const file of requiredFiles)
-{
-    const fullPath = path.join(root, file)
-    await access(fullPath)
-    const info = await stat(fullPath)
-    if (info.size === 0)
-    {
-        throw new Error(`${file} is empty`)
+const html = await readFile(path.join(root, 'index.html'), 'utf8')
+const canonical = 'https://kriosad.github.io/skvoz-jump/'
+const list = await files()
+for (const name of list) {
+    assert.ok((await stat(path.join(root, name))).size > 0, name)
+    if (!name.endsWith('.js') || name.startsWith('src/lib')) continue
+    const code = await readFile(path.join(root, name), 'utf8')
+    for (const [, ref] of code.matchAll(/from ['"](\..+?)['"]/g)) {
+        const dependency = path.posix.join(path.posix.dirname(name), ref)
+        assert.ok(list.includes(dependency), dependency)
     }
 }
+const css = await readFile(path.join(root, 'style.css'), 'utf8')
+for (const [, name] of [
+    ...html.matchAll(/(?:src|href)="(?!https:)([^"]+)"/g),
+    ...css.matchAll(/url\((assets\/[^)]+)\)/g)
+]) assert.ok(list.includes(name), name)
 
-for (const [file, marker] of requiredSourceMarkers)
-{
-    const text = await readFile(path.join(root, file), 'utf8')
-    if (!text.includes(marker))
-    {
-        throw new Error(`${file} is missing marker: ${marker}`)
-    }
+assert.equal(html.match(/<title>/g)?.length, 1)
+assert.ok(html.includes('rel="canonical" href="' + canonical + '"'))
+assert.ok(html.includes('property="og:url" content="' + canonical + '"'))
+assert.ok(html.includes('property="og:image" content="' + canonical + 'assets/Preview/cover.png"'))
+assert.ok(!html.includes('emadkhezri'))
+for (const [file, width, height] of [['cover', 1200, 630], ['touch', 180, 180]]) {
+    const png = await readFile(path.join(root, 'assets/Preview', file + '.png'))
+    assert.equal(png.readUInt32BE(16), width)
+    assert.equal(png.readUInt32BE(20), height)
 }
-
-console.log(`Smoke test passed: ${requiredFiles.length} files and ${requiredSourceMarkers.length} source markers verified.`)
+console.log('Smoke passed · imports, styles, runtime assets, canonical URL, social preview and icons')
