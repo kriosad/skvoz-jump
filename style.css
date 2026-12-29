@@ -1,0 +1,12 @@
+body { margin: 0; background: #232733; height: 100dvh; display: grid; place-items: center }
+main { width: min(60dvh, 100vw); aspect-ratio: 3/5; position: relative; container-type: inline-size }
+#stage, section { position: absolute; inset: 0 }
+canvas { display: block; touch-action: none }
+section { background: url(assets/Skvoz/paper_bg.png) center/cover; font: 5cqw "Comic Sans MS", sans-serif; text-align: center }
+section:not([hidden]) { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly }
+h1, h2 { margin: 0 }
+.hero { height: 32% }
+.score { font-size: 15cqw }
+button { font: inherit; background: #ffda47; border: 0.6cqw solid; border-radius: 2cqw; padding: 1cqw 6cqw; cursor: pointer }
+dialog { font: 20px sans-serif; text-align: center }
+input { display: block; margin: 1em auto; width: min(300px,70vw); font-size: 16px }

@@ -37,6 +37,7 @@ export default class Game extends Phaser.Scene
         this.isPaused = false
         this.musicStarted = Boolean(data?.startMusic)
         this.seed = data?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]
+        this.target = data?.target
         this.route = course(this.seed)
         this.hero = runner()
         this.elapsed = 0
@@ -206,6 +207,11 @@ export default class Game extends Phaser.Scene
             strokeThickness: 4
         })
         this.hud.add(this.scoreText)
+        if (this.target != null) {
+            this.hud.add(this.add.text(160, 70, 'Цель ' + this.target, {
+                fontFamily: FONT, fontSize: '22px', color: '#111'
+            }))
+        }
 
         this.starIcon = this.add.image(50, 88, 'star').setScale(HUD_STAR_SCALE)
         this.starsText = this.add.text(82, 68, '0', {
@@ -285,7 +291,7 @@ export default class Game extends Phaser.Scene
         this.registry.set('final-score', this.score)
         this.registry.set('final-stars', this.starsCollected)
         this.gameMusic?.destroy()
-        this.scene.start('game-over')
+        this.scene.start('game-over', { seed: this.seed, target: this.target })
     }
 
     setTouchDirection(pointer)

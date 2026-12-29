@@ -5,30 +5,7 @@
     <title>Skvoz Jump</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <script src="src/lib/phaser-3.60.0.js"></script>
-    <style>
-        html,
-        body {
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            overflow: hidden;
-            background: #202126;
-            font-family: "Comic Sans MS", "Marker Felt", cursive;
-        }
-
-        body {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        canvas {
-            display: block;
-            box-shadow: 0 12px 42px rgba(0, 0, 0, 0.45);
-            max-height: 100vh;
-            touch-action: none;
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
     <!-- HTML Meta Tags -->
     <title>Skvoz Jump</title>
     <meta name="description"
@@ -44,6 +21,36 @@
 </head>
 
 <body>
+    <main>
+        <div id="stage"></div>
+        <section id="menu" hidden>
+            <div class="best"></div>
+            <h1>SKVOZ<br>JUMP</h1>
+            <img class="hero" src="assets/Skvoz/player.png" alt="">
+            <div class="target"></div>
+            <button class="play">Играть</button>
+            <button class="random">Обычная игра</button>
+            <div class="hint">← → или A / D · Пробел для старта</div>
+        </section>
+        <section id="result" hidden>
+            <div class="best"></div>
+            <h2></h2>
+            <div class="score"></div>
+            <div>★ <span class="stars"></span></div>
+            <div class="target"></div>
+            <button class="play">Ещё раз</button>
+            <button class="share">Бросить вызов</button>
+            <div class="status" role="status"></div>
+            <button class="random">Новая трасса</button>
+            <button class="home">В меню</button>
+        </section>
+    </main>
+    <dialog>
+        <form method="dialog">
+            <label>Скопируй ссылку для друга<input readonly id="manual-link"></label>
+            <button>Закрыть</button>
+        </form>
+    </dialog>
     <script type="module" src="src/main.js"></script>
 </body>
 
