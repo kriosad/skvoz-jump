@@ -25,7 +25,7 @@ export function* course(seed) {
         const rest = index % 9 === 0 || index % 9 === 1
         // Leave room under the lookout. Adjacent jumps stay on its safe side.
         const near = patrol || afterPatrol
-        const gap = near || index === enemyAt - 1 ? roll(145, 172)
+        const gap = near || index === enemyAt - 1 ? roll(154, 174)
             : rest ? roll(104, 128)
             : roll(115 + Math.floor(level * 31), 138 + Math.floor(level * 63))
         y -= gap
@@ -58,8 +58,8 @@ export function* course(seed) {
         if (afterPatrol) enemyAt = index + roll(5, 8) - Math.floor(level * 2)
 
         // Springs are optional detours. The direct route always remains intact.
-        if (index >= springAt && !near && index !== enemyAt - 1) {
-            const side = lanes.filter(lane => Math.abs(distance(x, lane)) >= 150 && Math.abs(distance(prev, lane)) >= 88)
+        if (index >= springAt && !near && index < enemyAt - 2) {
+            const side = lanes.filter(lane => Math.abs(distance(x, lane)) >= 150 && Math.abs(distance(prev, lane)) >= 110)
             if (side.length) {
                 row.spring = { x: side[roll(0, side.length - 1)], y, width: 106, kind: 'spring' }
                 springAt = index + roll(6, 9)

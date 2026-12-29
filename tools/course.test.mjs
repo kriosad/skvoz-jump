@@ -4,7 +4,10 @@ import { course, distance } from '../src/game/course.js'
 import { runner, FEET, STEP, SPEED, step, hitsEnemy, hasFallen } from '../src/game/physics.js'
 
 test('repeatable by seed and independent of other runs', () => {
-    const rows = seed => Array.from({ length: 100 }, course(seed).next.bind(course(seed)))
+    const rows = seed => {
+        const route = course(seed)
+        return Array.from({ length: 100 }, () => route.next().value)
+    }
     assert.deepEqual(rows(0), rows(0))
     assert.notDeepEqual(rows(21), rows(22))
 })
@@ -26,6 +29,14 @@ test('crossings from below, ordinary bounce, single use and spring recovery', ()
             if (kind !== 'brown') assert.ok(!hasFallen(player))
         }
         assert.equal(hits, kind === 'brown' ? 1 : 2)
+    }
+})
+
+test('offscreen rows cannot catch a fall, visible edges still bounce', () => {
+    for (const y of [799, 800, 830]) {
+        const player = { ...runner(), y: y - FEET - 3, vy: 600 }
+        const platform = { y, x: player.x, width: 120, kind: 'green' }
+        assert.equal(step(player, 0, [platform]), y < 800 ? platform : undefined)
     }
 })
 
@@ -52,15 +63,19 @@ test('a centre-seeking player can climb the main route with a reaction delay', (
                 }
                 assert.ok(!hasFallen(player))
             }
-            if (landed?.index === i + 1) i++ // Some short steps can be skipped.
-            if (landed?.index !== i) assert.fail(JSON.stringify({seed, i, player, local}))
+            const skip = landed?.index === i + 1
+            if (!skip && landed?.index !== i) assert.fail(JSON.stringify({seed, i, player, local}))
             assert.equal(player.y, landed.y - FEET)
             if (target.star) stars++
-            if (target.spring) springs++
+            if (target.spring) {
+                springs++
+                assert.ok(!rows[i+1]?.enemy && !rows[i+2]?.enemy)
+            }
             if (target.enemy) enemies++
             if (target.kind === 'brown') brown++
             if (i && Math.abs(rows[i - 1].x - target.x) > 240) wraps++
             count++
+            if (skip) i++ // Some short steps can be skipped.
         }
     }
     console.log({ count, stars, springs, enemies, brown, wraps })

@@ -119,9 +119,10 @@ export default class Game extends Phaser.Scene
         for (const row of this.rows) {
             if (row.enemy) {
                 row.enemy.image.x = enemyX(row.enemy, this.elapsed)
-                hit ||= hitsEnemy(hero, row.enemy, this.elapsed)
+                hit ||= row.enemy.y - 45 < hero.scroll + HEIGHT && hitsEnemy(hero, row.enemy, this.elapsed)
             }
-            if (row.star && (touchesStar(this.player, row.star) || touchesStar(this.twin, row.star))) {
+            if (row.star && row.star.y - 18 < hero.scroll + HEIGHT &&
+                (touchesStar(this.player, row.star) || touchesStar(this.twin, row.star))) {
                 this.collect(row.star)
                 row.star = null
             }

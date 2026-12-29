@@ -21,7 +21,7 @@ export function step(player, direction, platforms) {
     if (player.vy <= 0) return
 
     for (const p of platforms) {
-        if (p.broken || before > p.y || player.y + FEET < p.y) continue
+        if (p.y >= player.scroll + HEIGHT || p.broken || before > p.y || player.y + FEET < p.y) continue
         if (Math.abs(distance(player.x, p.x)) > p.width / 2 + 13) continue
         player.y = p.y - FEET
         player.vy = p.kind === 'spring' ? -1000 : -760
