@@ -34,7 +34,7 @@ try {
             <img class="motion" src="assets/ink/motion.svg">
             <img class="title" src="assets/ink/logo.svg">
             <div class="motto">ВЫШЕ НЕВАЛЯШЕК!</div>
-            <img class="man" src="assets/Skvoz/player.png">
+            <img class="man" src="assets/Skvoz/player-ink.webp">
             <img class="jump" src="assets/ink/green.svg">
             <div class="auf">АУФ!</div>
         </article>`)

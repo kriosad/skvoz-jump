@@ -19,8 +19,8 @@ export default class Menu extends Phaser.Scene
             this.load.svg('platform-' + kind, 'ink/' + kind + '.svg')
         }
         this.load.svg('star', 'ink/star.svg')
-        this.load.image('player', 'Skvoz/player.png')
-        this.load.image('monster-nevalyashka', 'Skvoz/monster_nevalyashka.png')
+        this.load.image('player', 'Skvoz/player-ink.webp')
+        this.load.image('monster-nevalyashka', 'Skvoz/doll-ink.webp')
         for (const name of ['crown', 'horseshoe', 'cloud', 'star_small', 'star_outline', 'horse', 'arrow', 'stamp', 'doll']) {
             this.load.image('decal-' + name.replace('_', '-'), 'Skvoz/decal_' + name + '.png')
         }

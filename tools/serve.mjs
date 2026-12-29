@@ -6,7 +6,7 @@ import { root, files } from './build.mjs'
 
 const types = {
     js: 'text/javascript', css: 'text/css', html: 'text/html', svg: 'image/svg+xml',
-    ttf: 'font/ttf', png: 'image/png', mp3: 'audio/mpeg', ogg: 'audio/ogg'
+    ttf: 'font/ttf', png: 'image/png', webp: 'image/webp', mp3: 'audio/mpeg', ogg: 'audio/ogg'
 }
 export async function serve(dir = root, port = 0) {
     const allowed = new Set(await files())

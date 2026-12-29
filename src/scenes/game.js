@@ -54,8 +54,8 @@ export default class Game extends Phaser.Scene
             this.addDoodle(i % 2 ? 110 : 358, 720 - i * 142, DECAL_KEYS[i])
         }
 
-        this.player = this.add.image(240, 610, 'player').setScale(0.29).setDepth(5)
-        this.twin = this.add.image(-240, 610, 'player').setScale(0.29).setDepth(5)
+        this.player = this.add.image(240, 610, 'player').setDisplaySize(82, 118).setDepth(5)
+        this.twin = this.add.image(-240, 610, 'player').setDisplaySize(82, 118).setDepth(5)
         this.populate()
         this.createInput()
         this.createHud()
