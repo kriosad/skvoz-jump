@@ -1,5 +1,6 @@
 import Phaser from '../lib/phaser.js'
-import Star from '../game/star.js'
+import { touchesStar } from '../game/star.js'
+import { recordRun } from '../game/records.js'
 
 const FONT = '"Comic Sans MS", "Marker Felt", cursive'
 const GAME_WIDTH = 480
@@ -58,6 +59,7 @@ export default class Game extends Phaser.Scene
 
     init(data)
     {
+        this.finished = false
         this.score = 0
         this.starsCollected = 0
         this.moveDirection = 0
@@ -104,7 +106,7 @@ export default class Game extends Phaser.Scene
 
     update()
     {
-        if (this.isPaused)
+        if (this.isPaused || this.finished)
         {
             return
         }
@@ -115,7 +117,12 @@ export default class Game extends Phaser.Scene
         this.updateControls()
         this.updatePlayerPose()
         this.horizontalWrap(this.player)
+        this.cameras.main.scrollY = Math.min(this.cameras.main.scrollY, this.player.y - 315)
         this.updateScore()
+        for (const star of [...this.stars.getChildren()]) {
+            if (star.y > this.cameras.main.scrollY + GAME_HEIGHT + 32) star.destroy()
+            else if (touchesStar(this.player, star)) this.handleCollectStar(this.player, star)
+        }
         this.checkGameOver()
     }
 
@@ -162,15 +169,12 @@ export default class Game extends Phaser.Scene
         this.enemies = this.physics.add.group({ allowGravity: false, immovable: true })
         this.physics.add.overlap(this.player, this.enemies, this.handleEnemyHit, undefined, this)
 
-        this.cameras.main.startFollow(this.player, false, 0, 1)
-        this.cameras.main.setDeadzone(GAME_WIDTH * 1.5, 170)
-        this.cameras.main.setBounds(0, -200000, GAME_WIDTH, 200800)
+
     }
 
     createStars()
     {
-        this.stars = this.physics.add.group({ classType: Star, allowGravity: false })
-        this.physics.add.overlap(this.player, this.stars, this.handleCollectStar, undefined, this)
+        this.stars = this.add.group()
 
         this.platforms.getChildren().slice(1).forEach(platform =>
         {
@@ -462,21 +466,14 @@ export default class Game extends Phaser.Scene
 
     addStarAbove(platform)
     {
-        const star = this.stars.get(platform.x + Phaser.Math.Between(-22, 22), platform.y - 68, 'star')
-        star.setActive(true)
-        star.setVisible(true)
-        star.setScale(STAR_SCALE)
-        star.body.enable = true
-        star.body.setSize(128, 128)
-        star.body.setOffset(40, 40)
-        star.setDepth(4)
+        const star = this.stars.create(platform.x + Phaser.Math.Between(-22, 22), platform.y - 68, 'star')
+        star.setScale(STAR_SCALE).setDepth(4)
         return star
     }
 
     handleCollectStar(player, star)
     {
-        this.stars.killAndHide(star)
-        star.body.enable = false
+        star.destroy()
         this.starsCollected++
         this.starsText.setText(String(this.starsCollected))
 
@@ -548,12 +545,17 @@ export default class Game extends Phaser.Scene
 
     handleEnemyHit()
     {
+        this.finish()
+    }
+
+    finish()
+    {
+        if (this.finished) return
+        this.finished = true
+        this.registry.set('best', recordRun(this.score, this.starsCollected))
         this.registry.set('final-score', this.score)
         this.registry.set('final-stars', this.starsCollected)
-        if (this.gameMusic?.isPlaying)
-        {
-            this.gameMusic.stop()
-        }
+        this.gameMusic?.destroy()
         this.scene.start('game-over')
     }
 
@@ -588,18 +590,7 @@ export default class Game extends Phaser.Scene
 
     checkGameOver()
     {
-        if (this.player.y < this.cameras.main.scrollY + GAME_HEIGHT + 150)
-        {
-            return
-        }
-
-        this.registry.set('final-score', this.score)
-        this.registry.set('final-stars', this.starsCollected)
-        if (this.gameMusic?.isPlaying)
-        {
-            this.gameMusic.stop()
-        }
-        this.scene.start('game-over')
+        if (this.player.y >= this.cameras.main.scrollY + GAME_HEIGHT + 8) this.finish()
     }
 
     setTouchDirection(pointer)

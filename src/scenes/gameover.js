@@ -17,6 +17,10 @@ export default class GameOver extends Phaser.Scene
         this.add.tileSprite(240, 400, 480, 800, 'paper-bg')
         this.add.rectangle(240, 0, 480, 112, 0xc9dceb, 0.72).setOrigin(0.5, 0)
         this.markerLine(0, 112, 480)
+        const best = this.registry.get('best')
+        this.add.text(240, 55, `${best.improved ? 'Новый рекорд' : 'Рекорд'}  ${best.score}   ★ ${best.stars}`, {
+            fontFamily: FONT, fontSize: '28px', color: '#111'
+        }).setOrigin(0.5)
 
         const panel = this.add.graphics()
         panel.fillStyle(0xfffbef, 0.96)

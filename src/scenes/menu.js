@@ -1,5 +1,7 @@
 import Phaser from '../lib/phaser.js'
 
+import { records } from '../game/records.js'
+
 const FONT = '"Comic Sans MS", "Marker Felt", cursive'
 
 export default class Menu extends Phaser.Scene
@@ -32,6 +34,10 @@ export default class Menu extends Phaser.Scene
 
         this.add.rectangle(240, 0, 480, 104, 0xc7d9e8, 0.72).setOrigin(0.5, 0)
         this.drawMarkerLine(0, 104, 480)
+        const best = records()
+        this.add.text(240, 46, `Рекорд  ${best.score}   ★ ${best.stars}`, {
+            fontFamily: FONT, fontSize: '28px', color: '#111'
+        }).setOrigin(0.5)
 
         this.add.text(240, 175, 'SKVOZ\nJUMP', {
             fontFamily: FONT,
