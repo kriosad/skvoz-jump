@@ -9,14 +9,16 @@ const types = {
     ttf: 'font/ttf', png: 'image/png', webp: 'image/webp', mp3: 'audio/mpeg', ogg: 'audio/ogg'
 }
 export async function serve(dir = root, port = 0) {
-    const allowed = new Set(await files())
+    let allowed = new Set(await files())
     const server = createServer(async (req, res) => {
         const resource = req.url.split('?')[0].replace(/^\/skvoz-jump\//, '') || 'index.html'
-        if (!allowed.has(resource)) {
-            res.writeHead(404).end()
-            return
-        }
         try {
+            // Pick up new art and modules on reload during local development.
+            if (dir === root && resource === 'index.html') allowed = new Set(await files())
+            if (!allowed.has(resource)) {
+                res.writeHead(404).end()
+                return
+            }
             const data = await readFile(path.join(dir, resource))
             res.setHeader('content-type', types[resource.split('.').pop()] || 'text/plain')
             res.end(data)

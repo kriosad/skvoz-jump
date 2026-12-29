@@ -43,6 +43,29 @@ try {
     await page.setViewportSize({width:180, height:180})
     await page.setContent(`<body style="margin:0;background:#ffda26"><img src="${url}assets/ink/favicon.svg" width="180">`)
     await page.screenshot({path: dest('touch')})
+    // A close-up of the actual art, before the game fades background ink.
+    await page.setViewportSize({width:1100, height:370})
+    await page.setContent(`<!doctype html><base href="${url}"><style>
+        body { margin:0; display:grid; grid-template-columns:repeat(5,1fr);
+            grid-template-rows:repeat(2,185px); place-items:center;
+            background:linear-gradient(to right,#aacbd675 1px,transparent 1px),
+                linear-gradient(#aacbd675 1px,transparent 1px),#fffae9;
+            background-size:20px 20px }
+        img { width:80%; height:78%; object-fit:contain; transform:rotate(-7deg) }
+        img:nth-child(even) { transform:rotate(7deg) }
+        img:first-child { width:96%; height:94%; grid-area:1/3/3/4 }
+    </style>
+    <img src="assets/Skvoz/player-ink.webp">
+    <img src="assets/ink/limo.svg">
+    <img src="assets/ink/folder.svg">
+    <img src="assets/ink/courier.svg">
+    <img src="assets/ink/tokyo.svg">
+    <img src="assets/ink/offline.svg">
+    <img src="assets/ink/wolf.svg">
+    <img src="assets/Skvoz/doll-ink.webp">
+    <img src="assets/ink/stamp.svg">`)
+    await page.evaluate(() => Promise.all(Array.from(document.images, image => image.decode())))
+    await page.screenshot({path: dest('stickers')})
 } finally {
     await browser.close()
     server.close()

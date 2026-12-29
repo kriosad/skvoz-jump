@@ -1,0 +1,15 @@
+# Спрайты с полным силуэтом
+
+Для правок использован встроенный ImageGen с прозрачным фоном. Исходные PNG оставлены в проекте. В игру подключены WebP с сохранением альфа-канала. У героя и его копии на краю поля одинаковый размер 82 × 118, у неваляшки 66 × 89. Прямоугольники для проверки урона и приземления задаются отдельно в `src/game/physics.js`.
+
+## Герой
+
+[Исходник](../player.png) → [Новая версия](../player-ink.webp)
+
+Edit target: the supplied original illustrated cartoon videogame player sprite from this project. Make a production-ready clean transparent PNG sprite of EXACTLY the same little hand-drawn cartoon in exactly the same lively jumping pose facing right. IMPORTANT: the reference is accidentally cut off on the bottom! Extend the lower canvas and carefully complete BOTH chunky white low-top sneakers, each with a closed black ink outline and sole, visible toes and heels, neat black shoelace strokes and a subtle golden accent. One foot kicked up toward viewer's right, the other trailing in the air. Fit the FULL intact character from fuzzy hat to the bottom of both shoes, with a small but clear transparent margin all around. Keep the existing character design, pose, proportions, funny huge head, fluffy straw-gold spiky fur hat with its hand hatched texture, black hair and shiny angled black sunglasses, stern brows, thin moustache, short goatee, black t-shirt with little gold print and silver chain, shorts, skin, ear and hands. Clean stray speckles; make ink outlines confident and continuous, hatching and highlights intentional. Keep a touch of the colored pencil paper texture within the inked shapes. About 10 percent richer warm gold and skin colors. Match image as closely as possible, high resolution, portrait aspect ratio 2:3. Background must be real transparent alpha. No floor, shadow, writing, pattern, white sticker border, halos, cropping or other objects.
+
+## Неваляшка
+
+[Исходник](../monster_nevalyashka.png) → [Новая версия](../doll-ink.webp)
+
+Edit target: supplied original illustrated cartoon videogame enemy sprite. Make one beautifully clean transparent cutout sprite of exactly this same comically round wobbling roly-poly toy. Correct the missing cropped end of its small tilted 3-point gold crown and include the entire toy, right down to both tiny round black shoes. Keep the same shape, scale ratios, exact front-facing pose, sunglasses, black hoodie with round golden shaggy fur trim, tiny golden hands, pursed little round mouth, and short silver chain with one clear metallic letter A pendant, no other writing. Preserve hand ink and colored pencil style. Keep shadows charcoal and rich golds, a touch more colorful, no pale checkerboard squares or pattern anywhere on the face, no holes in the silhouette. Make thick dark hand-drawn outer contours and clean hatching, legible at 80px tall. Silhouette fully visible with a narrow margin of clear alpha all round. No ground or shadow, glow, extra shapes or borders. Transparent alpha background. Vertical orientation 3:4.
