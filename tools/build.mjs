@@ -10,7 +10,7 @@ export async function files() {
     const list = [
         'index.html', 'style.css', 'src/main.js', 'src/lib/phaser.js',
         'src/lib/phaser-3.60.0.js', 'src/lib/PHASER-LICENSE.md',
-        'assets/Audio/phaseJump2.ogg', 'assets/Audio/powerUp5.ogg',
+        'assets/Audio/phaseJump2.ogg', 'assets/Audio/powerUp5.ogg', 'assets/hell/adler.mp3',
         'assets/Skvoz/player-ink.webp', 'assets/Skvoz/doll-ink.webp', 'assets/Skvoz/music.mp3'
     ]
     for (const dir of ['src/game', 'src/scenes', 'assets/fonts', 'assets/ink', 'assets/hell', 'assets/Preview']) {

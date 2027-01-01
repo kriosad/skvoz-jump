@@ -2,6 +2,21 @@
 // return the old value, especially while the audio context is suspended.
 let muted = false
 
+// Stream the long track directly from a click/tap, including on mobile.
+// Keep our place on retry so short runs don't just repeat the intro.
+const adler = document.querySelector('#adler')
+export function playAdler() {
+    adler.volume = .42
+    adler.play().catch(error => {
+        if (error.name !== 'AbortError') console.warn('Adler playback unavailable', error)
+    })
+}
+
+export function startRun(scene, options) {
+    if (options.hell) playAdler()
+    scene.scene.start('game', { ...options, startMusic: true })
+}
+
 // Share the native controls between scenes and release listeners on shutdown.
 export function screen(scene, id, start) {
     const panel = document.getElementById(id)
@@ -17,6 +32,8 @@ export function screen(scene, id, start) {
     bind('.audio', () => {
         muted = !muted
         scene.sound.mute = muted
+        adler.muted = muted
+        if (!muted && scene.hell && id === 'hud' && !scene.isPaused && adler.paused) playAdler()
         sync()
     })
     bind('.play', start)

@@ -9,7 +9,7 @@ import { runner, step, STEP, FEET, STAR_POINTS, enemyX, hitsEnemy, hasFallen } f
 import { hellCourse, hellRunner, hellStep } from '../game/hell.js'
 import { resort, sign, landingEffect } from './resort.js'
 
-import { screen } from './screen.js'
+import { screen, playAdler } from './screen.js'
 const JUMP_SOUND_VOLUME = 0.2048
 const COLLECT_SOUND_VOLUME = 0.288
 
@@ -206,6 +206,12 @@ export default class Game extends Phaser.Scene
     createAudio()
     {
         this.gameMusic = null
+        if (this.hell) {
+            const track = document.querySelector('#adler')
+            this.gameMusic = { pause: () => track.pause(), resume: playAdler }
+            this.events.once('shutdown', () => track.pause())
+            return
+        }
         if (this.cache.audio.exists('music'))
         {
             this.gameMusic = this.sound.add('music', { loop: true, volume: 0.42 })

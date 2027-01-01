@@ -25,7 +25,13 @@ async function openGame(context, link) {
     page.setDefaultTimeout(10000)
     page.on('pageerror', err => errors.push(err.message))
     page.on('response', r => { if (!r.ok() && r.status() !== 304) errors.push(r.url()) })
-    page.on('requestfailed', req => errors.push(req.url()))
+    page.on('requestfailed', req => {
+        // Navigating away cancels the remaining bytes of a playing MP3.
+        // HTTP failures, decoder failures and failure to advance still fail the test.
+        if (req.resourceType() === 'media' && req.url().endsWith('/hell/adler.mp3') &&
+            req.failure()?.errorText === 'net::ERR_ABORTED') return
+        errors.push(req.url())
+    })
     await page.goto(link)
     await page.waitForSelector('#menu:visible')
     await page.evaluate(() => document.fonts.ready)
@@ -63,6 +69,9 @@ async function desktop() {
     await page.screenshot({path: path.join(output, 'screenshot.jpg'), quality: 94})
     await page.keyboard.press('Space')
     await gameReady(page)
+    assert.ok(await page.evaluate(() => gameScene.gameMusic?.key === 'music' &&
+        gameScene.gameMusic.isPlaying && document.querySelector('#adler').paused &&
+        !performance.getEntriesByType('resource').some(r => r.name.endsWith('/hell/adler.mp3'))))
     const start = await route(page)
     const seed = await page.evaluate(() => gameScene.seed)
     await page.waitForFunction(() => gameScene.hero.vy < 0)
@@ -221,11 +230,21 @@ async function holiday() {
     await page.keyboard.up('KeyD')
     await page.keyboard.press('KeyP')
     await page.waitForSelector('.rules:visible')
+    assert.ok(await page.evaluate(() => document.querySelector('#adler').paused))
     const frozen = await page.evaluate(() => gameScene.hero.lava)
     await page.waitForTimeout(120)
     assert.equal(await page.evaluate(() => gameScene.hero.lava), frozen)
     await page.keyboard.press('KeyP')
+    await page.waitForFunction(() => {
+        const track = document.querySelector('#adler')
+        return !track.paused && track.currentTime > .05 && track.loop && track.duration > 217
+    })
+    await page.keyboard.press('KeyM')
+    assert.ok(await page.evaluate(() => document.querySelector('#adler').muted))
+    await page.keyboard.press('KeyM')
+    assert.ok(await page.evaluate(() => !document.querySelector('#adler').muted))
     await page.waitForSelector('#result:visible')
+    assert.ok(await page.evaluate(() => document.querySelector('#adler').paused))
     assert.match(await page.textContent('.stats'), /Лава/)
     const score = Number(await page.textContent('#result .score'))
     const seed = await page.evaluate(() => gameScene.seed)
@@ -261,6 +280,7 @@ async function holidayMobile() {
     page.setDefaultTimeout(9000)
     await page.goto(url + '?v=hell1&seed=2&score=2500')
     await page.waitForSelector('#holiday:visible')
+    assert.ok(await page.evaluate(() => !performance.getEntriesByType('resource').some(r => r.name.endsWith('.mp3'))))
     assert.equal(await page.isVisible('#holiday h2 span:first-child'), false)
     await page.tap('#holiday .play')
     await gameReady(page)
@@ -280,8 +300,11 @@ async function holidayMobile() {
     await screenshot(page, 'hell-pause')
     await page.tap('#hud .play')
     await page.waitForSelector('#result:visible')
+    const position = await page.evaluate(() => document.querySelector('#adler').currentTime)
+    assert.ok(position > 0)
     await page.tap('#result .play')
     await gameReady(page)
+    await page.waitForFunction(t => document.querySelector('#adler').currentTime > t, position)
     assert.deepEqual(await route(page), start)
     // Let Phaser render and advance tweens normally. Supply horizontal input
     // once per physics tick so slow screenshot capture doesn't break the chain.

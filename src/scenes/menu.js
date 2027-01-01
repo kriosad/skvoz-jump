@@ -4,7 +4,7 @@ import { DOODLES } from '../game/decor.js'
 import { records } from '../game/records.js'
 
 import { readChallenge, leaveChallenge } from '../game/challenge.js'
-import { screen, showBest } from './screen.js'
+import { screen, showBest, startRun } from './screen.js'
 
 export default class Menu extends Phaser.Scene
 {
@@ -12,6 +12,11 @@ export default class Menu extends Phaser.Scene
     constructor()
     {
         super({ key: 'menu' })
+    }
+
+    init(data) {
+        this.challenge = readChallenge(location.href)
+        this.hell = Boolean(this.challenge?.hell || data?.hell)
     }
 
     preload() {
@@ -31,18 +36,17 @@ export default class Menu extends Phaser.Scene
         }
         this.load.audio('jump', 'Audio/phaseJump2.ogg')
         this.load.audio('collect', 'Audio/powerUp5.ogg')
-        this.load.audio('music', 'Skvoz/music.mp3')
+        if (!this.hell) this.load.audio('music', 'Skvoz/music.mp3')
     }
 
-    create(data) {
+    create() {
         document.querySelector('#loading').hidden = true
-        const challenge = readChallenge(location.href)
-        const hell = Boolean(challenge?.hell || data?.hell)
+        const { challenge, hell } = this
         document.body.classList.toggle('hell', hell)
         document.querySelector('meta[name=theme-color]').content = hell ? '#300f2f' : '#212c61'
         if (hell) {
             const { panel, bind } = screen(this, 'holiday', () => {
-                this.scene.start('game', { ...challenge, hell: true, startMusic: true })
+                startRun(this, { ...challenge, hell: true })
             })
             showBest(panel, records(true))
             panel.querySelector('.target').textContent = challenge
@@ -55,7 +59,7 @@ export default class Menu extends Phaser.Scene
         }
         const best = records()
         const { panel, bind } = screen(this, 'menu', () => {
-            this.scene.start('game', { ...challenge, startMusic: true })
+            startRun(this, { ...challenge })
         })
         showBest(panel, best)
         bind('.hell-link', () => this.scene.restart({ hell: true }))
@@ -64,7 +68,7 @@ export default class Menu extends Phaser.Scene
         panel.querySelector('.play').textContent = challenge ? 'Принять вызов' : 'Играть'
         bind('.random', () => {
             leaveChallenge()
-            this.scene.start('game', { startMusic: true })
+            startRun(this, {})
         })
     }
 }

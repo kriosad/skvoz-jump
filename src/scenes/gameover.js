@@ -1,6 +1,6 @@
 import Phaser from '../lib/phaser.js'
 import { leaveChallenge, shareRun } from '../game/challenge.js'
-import { screen, showBest } from './screen.js'
+import { screen, showBest, startRun } from './screen.js'
 import { ticketClass } from '../game/hell.js'
 
 export default class GameOver extends Phaser.Scene {
@@ -13,7 +13,7 @@ export default class GameOver extends Phaser.Scene {
         const stars = this.registry.get('final-stars')
         const best = this.registry.get('best')
         const { panel, bind } = screen(this, 'result', () => {
-            this.scene.start('game', { seed, target, hell, startMusic: true })
+            startRun(this, { seed, target, hell })
         })
         panel.querySelector('h2').textContent = hell ? 'Путёвка сгорела!' : best.improved ? 'Новый рекорд!' : 'Допрыгался!'
         if (hell) {
@@ -47,7 +47,7 @@ export default class GameOver extends Phaser.Scene {
         bind('.share', () => shareRun(seed, score, status, hell))
         bind('.random', () => {
             leaveChallenge()
-            this.scene.start('game', { hell, startMusic: true })
+            startRun(this, { hell })
         })
         bind('.home', () => {
             if (hell) leaveChallenge()
