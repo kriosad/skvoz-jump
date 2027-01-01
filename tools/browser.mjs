@@ -204,11 +204,125 @@ async function mobile() {
     console.log('Mobile · touch down, drag, release, mute, pause, ascent and share payload passed')
 }
 
+async function holiday() {
+    const context = await browser.newContext({ viewport:{ width:1366, height:900 } })
+    const page = await openGame(context, url)
+    await page.click('#menu .hell-link')
+    await page.waitForSelector('#holiday:visible')
+    await page.waitForFunction(() => document.getAnimations().some(a => a.animationName === 'drop'))
+    await screenshot(page, 'postcard')
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('#holiday h2 span:last-child')).opacity === '0')
+    await screenshot(page, 'adler')
+    await page.click('#holiday .play')
+    await gameReady(page)
+    assert.equal(await page.evaluate(() => gameScene.hell), true)
+    await page.keyboard.down('KeyD')
+    await page.waitForFunction(() => gameScene.hero.x > 265)
+    await page.keyboard.up('KeyD')
+    await page.keyboard.press('KeyP')
+    await page.waitForSelector('.rules:visible')
+    const frozen = await page.evaluate(() => gameScene.hero.lava)
+    await page.waitForTimeout(120)
+    assert.equal(await page.evaluate(() => gameScene.hero.lava), frozen)
+    await page.keyboard.press('KeyP')
+    await page.waitForSelector('#result:visible')
+    assert.match(await page.textContent('.stats'), /Лава/)
+    const score = Number(await page.textContent('#result .score'))
+    const seed = await page.evaluate(() => gameScene.seed)
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {value: undefined}))
+    await page.click('#result .share')
+    const link = await page.inputValue('#manual-link')
+    assert.deepEqual(readChallenge(link), {seed, target:score, hell:true})
+    await page.click('dialog button')
+    await page.click('#result .home')
+    await page.waitForSelector('#menu:visible')
+    assert.equal(await page.textContent('#menu .best'), 'Рекорд 00')
+    await page.goto(link)
+    await page.waitForSelector('#holiday:visible')
+    assert.ok((await page.textContent('#holiday .best')).includes(String(score)))
+    await page.keyboard.press('Space')
+    await gameReady(page)
+    assert.equal(await page.evaluate(() => gameScene.target), score)
+    await page.click('#hud .pause')
+    await page.click('#hud .home')
+    await page.waitForSelector('#menu:visible')
+    assert.equal(page.url(), url)
+    await context.close()
+    console.log('Adler desktop · postcard, keyboard, rising lava, pause, separate record and challenge passed')
+}
+
+async function holidayMobile() {
+    const context = await browser.newContext({
+        viewport:{width:390,height:844}, hasTouch:true, isMobile:true, deviceScaleFactor:2, reducedMotion:'reduce'
+    })
+    const page = await context.newPage()
+    page.on('pageerror', err => errors.push(err.message))
+    page.on('response', r => { if (!r.ok() && r.status() !== 304) errors.push(r.url()) })
+    page.setDefaultTimeout(9000)
+    await page.goto(url + '?v=hell1&seed=2&score=2500')
+    await page.waitForSelector('#holiday:visible')
+    assert.equal(await page.isVisible('#holiday h2 span:first-child'), false)
+    await page.tap('#holiday .play')
+    await gameReady(page)
+    const start = await route(page)
+    const box = await page.locator('canvas').boundingBox()
+    const cdp = await context.newCDPSession(page)
+    const touch = (type, fraction) => cdp.send('Input.dispatchTouchEvent', {
+        type, touchPoints: fraction ? [{x:box.x + box.width * fraction, y:box.y + box.height * .63}] : []
+    })
+    await touch('touchStart', .15)
+    await page.waitForFunction(() => gameScene.hero.x < 220)
+    await touch('touchMove', .85)
+    await page.waitForFunction(() => gameScene.hero.x > 240)
+    await touch('touchEnd')
+    await page.waitForFunction(() => gameScene.moveDirection === 0)
+    await page.tap('#hud .pause')
+    await screenshot(page, 'hell-pause')
+    await page.tap('#hud .play')
+    await page.waitForSelector('#result:visible')
+    await page.tap('#result .play')
+    await gameReady(page)
+    assert.deepEqual(await route(page), start)
+    // Let Phaser render and advance tweens normally. Supply horizontal input
+    // once per physics tick so slow screenshot capture doesn't break the chain.
+    await page.evaluate(() => {
+        const s = gameScene
+        const tick = s.tick
+        s.tick = () => {
+            const target = s.rows.find(p => p.index === s.hero.last + 1)
+            const dx = (target.x - s.hero.x - s.hero.vx / 30 + 720) % 480 - 240
+            tick.call(s, Math.abs(dx) < 3 ? 0 : Math.sign(dx))
+            if (s.hero.last >= 8 || s.finished) delete s.tick
+        }
+    })
+    await page.waitForFunction(() => gameScene.hero.last === 4 && gameScene.hero.vy > -180, null, {timeout:15000})
+    await screenshot(page, 'hell-mobile')
+    await page.waitForFunction(() => gameScene.hero.last === 8 && gameScene.hero.vy > -340, null, {timeout:15000})
+    assert.ok(await page.evaluate(() => gameScene.hero.auf > 0))
+    await screenshot(page, 'hell-auf')
+    await page.waitForSelector('#result:visible')
+    await screenshot(page, 'hell-result')
+    assert.match(await page.textContent('#result .target'), /выигран/)
+    const visible = await page.evaluate(() => {
+        const box = document.querySelector('main').getBoundingClientRect()
+        return [...document.querySelectorAll('#result button')].every(b => b.getBoundingClientRect().bottom <= box.bottom)
+    })
+    assert.ok(visible)
+    await page.tap('#result .random')
+    await gameReady(page)
+    assert.equal(page.url(), url)
+    assert.equal(await page.evaluate(() => gameScene.hell && gameScene.target == null), true)
+    await context.close()
+    console.log('Adler mobile · touch, retry, precision chain, shield, result layout and new course passed')
+}
+
 try {
     await mkdir(output, {recursive:true})
     console.log('Browser', browser.version())
     await desktop()
     await mobile()
+    await holiday()
+    await holidayMobile()
     assert.deepEqual(errors, [])
     console.log('All browser checks passed · see test-results/')
 } finally {

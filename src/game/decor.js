@@ -16,7 +16,9 @@ const overlaps = (a, b, pad) => Math.abs(a.x - b.x) < (a.w + b.w) / 2 + pad &&
     Math.abs(a.y - b.y) < (a.h + b.h) / 2 + pad
 
 function reserved(row) {
-    const rects = [box(row.x, row.y + 21, row.width, 42)]
+    const rects = [row.kind === 'motor'
+        ? box(row.base, row.y + 12, row.width + 2 * row.range, 54)
+        : box(row.x, row.y + 21, row.width, 42)]
     if (row.spring) rects.push(box(row.spring.x, row.y + 32, row.spring.width, 64))
     if (row.star) rects.push(box(row.star.x, row.star.y, 38, 38))
     if (row.enemy) {
@@ -29,8 +31,8 @@ function reserved(row) {
 
 // Place each illustration only after its upper neighbour has been generated.
 // Position is fixed in world coordinates. No rerolls or moving decorations.
-export function planDoodle(row, rows, seed, ordinal) {
-    const art = DOODLES[(seed + ordinal) % DOODLES.length]
+export function planDoodle(row, rows, seed, ordinal, collection = DOODLES) {
+    const art = collection[(seed + ordinal) % collection.length]
     const neighbours = rows.map(r => r.doodle).filter(Boolean)
     const last = neighbours.at(-1)
     const right = last ? last.x < WIDTH / 2 : seed % 2 === 0

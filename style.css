@@ -155,3 +155,135 @@ input { display:block; margin:1em auto; width:min(300px,70vw); font-size:16px }
     .top { padding-left:4cqw }
 }
 @media (max-aspect-ratio: 6/5) { aside img { display:none } }
+
+/* Two destinations on the same sheet */
+#menu:has(.random[hidden]) h1 { width:78%; top:9% }
+#menu:has(.random[hidden]) .art { top:23%; transform:scale(.84) }
+#menu:has(.random[hidden]) .auf { top:26% }
+#menu:has(.random[hidden]) .play { top:67%; font-size:6.5cqw }
+#menu .hell-link {
+    position:absolute; top:78.5%; width:63cqw; height:12.5cqw;
+    display:flex; align-items:center; justify-content:center; gap:2cqw;
+    background:#621831 url(assets/hell/resort.webp) center 36%/cover;
+    font:5.1cqw Russo; color:#fff9de; text-shadow:0 .4cqw #43142c;
+    border:.75cqw solid var(--ink); border-radius:3cqw; box-shadow:.6cqw 1cqw var(--ink);
+}
+.hell-link span {
+    display:block; font:3.2cqw Russo; text-transform:uppercase; color:#331027;
+    text-shadow:none; background:#ffdf45; padding:.7cqw 1cqw; transform:rotate(-5deg)
+}
+#menu:has(.random:not([hidden])) .hell-link { display:none }
+#menu .hint { top:88%; font-size:4cqw }
+.souvenir, .coast, .combo, .rules, .devil, .stats { display:none }
+
+/* Black Sea holiday postcard */
+body.hell {
+    background:radial-gradient(ellipse at 50% 65%, #c33635, #5c1635 50%, #240c29 90%);
+    --blue:#ffdf76;
+}
+.hell::before { opacity:.09; filter:sepia(1) }
+.hell main {
+    background:#321033; color:#fff8df;
+    box-shadow:0 0 0 .85vh #ffe8b6, 0 2vh 4vh #19091ec9;
+    border-radius:0;
+}
+.hell aside::after, .hell aside img { display:none }
+.hell .coast {
+    display:block; position:absolute; inset:0; overflow:hidden; pointer-events:none;
+}
+.coast::before {
+    content:""; position:absolute; inset:0;
+    background:url(assets/hell/resort.webp) center/cover;
+}
+.hell main:has(#hud:not([hidden])) .coast::before {
+    inset:-4% 0; background-size:100% 100%; opacity:.53;
+    transform:translateY(var(--drift, -3%));
+}
+.hell .coast::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(#ffeb9e13 1px, transparent 1px),linear-gradient(to right,#ffeb9e13 1px, transparent 1px);
+    background-size:4.16667% 2.5%;
+}
+.hell .top { z-index:1; padding-left:4cqw; color:#fff7d9; text-shadow:0 .45cqw #2b0b27 }
+.hell .best::before { filter:drop-shadow(0 0 .45cqw #ffc769) }
+.hell button:not(.link) { color:var(--ink) }
+#holiday { overflow:hidden }
+.welcome {
+    margin-top:4cqw; color:#fff6bc; font:6cqw Pen;
+    text-shadow:0 .6cqw #430f2a; transform:rotate(-6deg);
+}
+#holiday h2 {
+    pointer-events:none;
+    position:absolute; top:16.5%; line-height:1; transform:rotate(-6deg);
+    font-size:24cqw; letter-spacing:-.7cqw; color:#ffdf49; z-index:1;
+    -webkit-text-stroke:1.75cqw #2b0b29; paint-order:stroke;
+    text-shadow:.6cqw 1.4cqw #f85226, 1cqw 2.2cqw #300929;
+    animation:recenter 550ms 1.52s ease-in-out forwards;
+}
+#holiday h2 span { display:inline-block; animation:drop .84s .98s ease-in forwards }
+#holiday h2 span:nth-child(2) { animation-delay:1.13s }
+#holiday h2 span:nth-child(3) { animation-delay:1.28s }
+@keyframes drop {
+    15% { transform:translateY(-2cqw) rotate(-8deg) }
+    60% { opacity:1 }
+    100% { transform:translate(5cqw,97cqw) rotate(140deg); opacity:0 }
+}
+@keyframes recenter { to { transform:translate(31%, -4%) rotate(-6deg) scale(1.13) } }
+.tourist {
+    position:absolute; height:28.5%; top:34.5%; left:34%; transform:rotate(-7deg);
+    animation:float 1.65s ease-in-out infinite;
+    filter:drop-shadow(0 1cqw .6cqw #35102c80);
+}
+.boat { position:absolute; width:53%; left:23.5%; top:61%; transform:rotate(-4deg) }
+.ticket {
+    position:absolute; bottom:0; width:100%; height:28.5%;
+    background:#fff0c9; display:flex; flex-direction:column; align-items:center;
+    padding-top:4cqw; border-top:.65cqw dashed #962d32;
+    box-shadow:0 -1cqw 0 #ffe5a7;
+}
+.ticket .target { color:#651830; font:4.9cqw Pen; margin-bottom:2.5cqw }
+.ticket .play { width:84cqw; font-size:6cqw; height:16cqw }
+.ticket .link { margin-top:2cqw; color:#84213b }
+@media (min-aspect-ratio: 6/5) {
+    .hell .souvenir {
+        display:block; position:absolute; width:39%; text-align:center; font:4cqw Pen;
+        color:#741f37; background:#ffd88d; padding:2cqw; border:.9cqw dashed #ffedc7;
+        box-shadow:.5cqw 1.6cqw 1cqw #30092580;
+    }
+    .souvenir strong { display:block; font:7cqw Russo }
+    .souvenir.left { top:18%; left:-54%; transform:rotate(-15deg) }
+    .hell .souvenir.right { bottom:16%; right:-53%; transform:rotate(12deg); background:#83e5d7; color:#362038 }
+}
+@media (max-aspect-ratio:4/5) {
+    .hell main { box-shadow:0 0 0 4px #ffe8b6 }
+}
+.hell #hud .top { background:#260f28; border-bottom-color:#f7b258; gap:2cqw }
+.hell #hud .count { margin-right:0; font-size:4.7cqw }
+.hell .combo { display:block; font:4.4cqw Russo; margin:auto; color:#60f4e7; white-space:pre-line; text-align:center }
+.hell .overlay { background:#280a29ed }
+.hell .rules { display:block; font-size:4.8cqw; text-align:center; line-height:1.6 }
+.hell #result { background:linear-gradient(#230d2560,#2e0c2ae3 58%,#230c27f5) }
+.hell #result::before, .hell .loser { display:none }
+.hell .devil { display:block; height:16%; margin-top:2cqw; transform:rotate(-10deg) }
+.hell .approved { top:13%; opacity:1; background:#ffe5a9; border-radius:2cqw }
+.hell #result h2 { font-size:8cqw; text-shadow:0 .8cqw #9a1834; margin:1cqw 0 }
+.hell .score { font-size:12cqw; color:#ffe04c; margin-top:1cqw }
+.hell .stats {
+    display:grid; grid-template-columns:repeat(3, 1fr); align-items:center;
+    border-block:.45cqw dashed #ffce8f99; width:90%; padding:2cqw 0;
+    font:4.2cqw/1.28 Pen; text-align:center; margin-top:2cqw; color:#ffd7a3;
+}
+.stats span { display:grid }
+.stats span + span { border-left:1px solid #ffce8f77 }
+.stats b { color:#fff9de; font:5cqw Russo }
+.stats small { grid-column:1/-1; margin-top:1.5cqw; font-size:4cqw }
+.hell #result .target { margin:1cqw 0 }
+.hell .share { margin:4cqw 0 1cqw }
+.hell main:has(#holiday:not([hidden])) .coast::before { top:-10% }
+.hell .goal { white-space:nowrap; font-size:3.85cqw }
+.hell .points { min-width:28cqw }
+@media (prefers-reduced-motion:reduce) {
+    .tourist, #holiday h2, #holiday h2 span { animation:none }
+    #holiday h2 span { display:none }
+    .hell .coast::before { transform:none !important }
+}

@@ -31,7 +31,10 @@
         <aside aria-hidden="true">
             <img class="crown" src="assets/ink/crown.svg" alt="">
             <img class="shades" src="assets/ink/shades.svg" alt="">
+            <div class="souvenir left">Санаторий<strong>ПЕКЛО</strong>До моря 666 м</div>
+            <div class="souvenir right">Сквозь Тур<strong>АДЛЕР</strong>Горящие путёвки</div>
         </aside>
+        <div class="coast" aria-hidden="true"></div>
         <div id="stage"></div>
         <div id="loading">Загрузка…</div>
         <section id="menu" hidden>
@@ -47,21 +50,39 @@
             </div>
             <div class="target"></div>
             <button class="play">Играть</button>
+            <button class="hell-link">Сквозь ад <span>Хардкор</span></button>
             <button class="random link">Обычная игра</button>
             <div class="hint">
                 <span class="desktop"><kbd>←</kbd> <kbd>→</kbd> или <kbd>A</kbd> <kbd>D</kbd> — движение<br><kbd>Пробел</kbd> — старт</span>
                 <span class="mobile">Удерживай левую или правую<br>половину экрана</span>
             </div>
         </section>
+        <section id="holiday" hidden>
+            <div class="top">
+                <div class="best"></div>
+                <button class="audio" aria-label="Звук"></button>
+            </div>
+            <div class="welcome">Добро пожаловать в</div>
+            <h2 aria-label="Сквозь ад">АД<span>Л</span><span>Е</span><span>Р</span></h2>
+            <img class="tourist" src="assets/hell/hero.webp" alt="">
+            <img class="boat" src="assets/hell/banana.svg" alt="">
+            <div class="ticket">
+                <div class="target"></div>
+                <button class="play">Прыгай на банан</button>
+                <button class="home link">В меню</button>
+            </div>
+        </section>
         <div id="hud" hidden>
             <div class="top">
                 <div class="points"><b>0</b><div class="goal"></div></div>
                 <div class="count">0</div>
+                <div class="combo"></div>
                 <button class="audio" aria-label="Звук"></button>
                 <button class="pause" aria-label="Пауза"></button>
             </div>
             <div class="overlay" hidden>
                 <h2>Пауза</h2>
+                <div class="rules">В центр — выше и больше очков.<br>7 идеальных подряд — защита на 4 с.<br>Крестик — один прыжок.<br>Стрелки — мотор. Круг — разгон.</div>
                 <button class="play">Продолжить</button>
                 <button class="home link">В меню</button>
             </div>
@@ -69,10 +90,12 @@
         <section id="result" hidden>
             <div class="top"><div class="best"></div><button class="audio" aria-label="Звук"></button></div>
             <img class="loser" src="assets/Skvoz/doll-ink.webp" alt="">
+            <img class="devil" src="assets/hell/imp.webp" alt="">
             <img class="approved" src="assets/ink/stamp.svg" alt="Одобрено Сквозьбабстаном" hidden>
             <h2></h2>
             <div class="score"></div>
             <div class="stars count"></div>
+            <div class="stats"></div>
             <div class="target"></div>
             <button class="play">Ещё раз</button>
             <button class="share">Бросить вызов</button>

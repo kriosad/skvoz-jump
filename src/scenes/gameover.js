@@ -7,14 +7,30 @@ export default class GameOver extends Phaser.Scene {
         super('game-over')
     }
 
-    create({ seed, target }) {
+    create({ seed, target, hell, stats }) {
         const score = this.registry.get('final-score')
         const stars = this.registry.get('final-stars')
         const best = this.registry.get('best')
         const { panel, bind } = screen(this, 'result', () => {
-            this.scene.start('game', { seed, target, startMusic: true })
+            this.scene.start('game', { seed, target, hell, startMusic: true })
         })
-        panel.querySelector('h2').textContent = best.improved ? 'Новый рекорд!' : 'Допрыгался!'
+        panel.querySelector('h2').textContent = hell ? 'Путёвка сгорела!' : best.improved ? 'Новый рекорд!' : 'Допрыгался!'
+        if (hell) {
+            const { jumps, perfects, maxCombo, repeats, time, reason } = stats
+            const accuracy = jumps ? Math.round(perfects / jumps * 100) : 0
+            const statsPanel = panel.querySelector('.stats')
+            statsPanel.replaceChildren()
+            for (const [label, value] of [['Время', time + ' с'], ['Идеально', accuracy + '%'], ['Серия', maxCombo]]) {
+                const stat = document.createElement('span')
+                const number = document.createElement('b')
+                number.textContent = value
+                stat.append(label, number)
+                statsPanel.append(stat)
+            }
+            const note = document.createElement('small')
+            note.textContent = `${reason} · Идеальных ${perfects} из ${jumps} · Повторов ${repeats}`
+            statsPanel.append(note)
+        }
         panel.querySelector('.approved').hidden = !best.improved
         panel.querySelector('.score').textContent = score
         showBest(panel, best)
@@ -24,11 +40,14 @@ export default class GameOver extends Phaser.Scene {
             score === target ? `Ничья! Нужно ещё 1 очко` : `До победы — ${target - score + 1}`
         const status = panel.querySelector('.status')
         status.textContent = ''
-        bind('.share', () => shareRun(seed, score, status))
+        bind('.share', () => shareRun(seed, score, status, hell))
         bind('.random', () => {
             leaveChallenge()
-            this.scene.start('game', { startMusic: true })
+            this.scene.start('game', { hell, startMusic: true })
         })
-        bind('.home', () => this.scene.start('menu'))
+        bind('.home', () => {
+            if (hell) leaveChallenge()
+            this.scene.start('menu', { hell: false })
+        })
     }
 }

@@ -1,10 +1,13 @@
 import Phaser from '../lib/phaser.js'
 import { touchesStar } from '../game/star.js'
 import { recordRun, records } from '../game/records.js'
+import { leaveChallenge } from '../game/challenge.js'
 
 import { planDoodle, doodleOpacity } from '../game/decor.js'
 import { course, WIDTH, HEIGHT } from '../game/course.js'
-import { runner, step, STEP, STAR_POINTS, enemyX, hitsEnemy, hasFallen } from '../game/physics.js'
+import { runner, step, STEP, FEET, STAR_POINTS, enemyX, hitsEnemy, hasFallen } from '../game/physics.js'
+import { hellCourse, hellRunner, hellStep } from '../game/hell.js'
+import { resort, sign, landingEffect } from './resort.js'
 
 import { screen } from './screen.js'
 const JUMP_SOUND_VOLUME = 0.2048
@@ -27,8 +30,9 @@ export default class Game extends Phaser.Scene
         this.musicStarted = Boolean(data?.startMusic)
         this.seed = data?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]
         this.target = data?.target
-        this.route = course(this.seed)
-        this.hero = runner()
+        this.hell = Boolean(data?.hell)
+        this.route = this.hell ? hellCourse(this.seed) : course(this.seed)
+        this.hero = this.hell ? hellRunner() : runner()
         this.elapsed = 0
         this.accumulator = 0
         this.rows = []
@@ -40,11 +44,13 @@ export default class Game extends Phaser.Scene
         this.cameras.main.setOrigin(0, 0).setZoom(this.scale.width / WIDTH)
         this.doodleCount = 0
 
-        this.player = this.add.image(240, 610, 'player').setDisplaySize(82, 118).setDepth(5)
-        this.twin = this.add.image(-240, 610, 'player').setDisplaySize(82, 118).setDepth(5)
+        const key = this.hell ? 'hell-hero' : 'player'
+        this.player = this.add.image(240, 610, key).setDisplaySize(82, 118).setDepth(5)
+        this.twin = this.add.image(-240, 610, key).setDisplaySize(82, 118).setDepth(5)
         this.populate()
         this.createInput()
         this.createHud()
+        if (this.hell) this.drawResort = resort(this)
         this.createAudio()
     }
 
@@ -65,7 +71,8 @@ export default class Game extends Phaser.Scene
     {
         const hero = this.hero
         this.elapsed += STEP
-        const landing = step(hero, direction, this.platforms)
+        const landing = this.hell ? hellStep(hero, direction, this.platforms, this.elapsed)
+            : step(hero, direction, this.platforms)
         if (landing) this.bounce(landing)
 
         if (direction) this.player.setFlipX(direction < 0)
@@ -76,22 +83,26 @@ export default class Game extends Phaser.Scene
         this.populate()
         let hit = false
         for (const row of this.rows) {
+            if (row.kind === 'motor') row.image.x = row.x
             if (row.doodle) row.doodle.image.setAlpha(doodleOpacity(row.doodle, hero))
             if (row.enemy) {
                 const enemy = row.enemy
                 enemy.image.x = enemyX(enemy, this.elapsed)
                 enemy.image.angle = (enemy.image.x - enemy.x) / enemy.range * 7
-                hit ||= row.enemy.y - 45 < hero.scroll + HEIGHT && hitsEnemy(hero, row.enemy, this.elapsed)
+                hit ||= !(hero.auf > 0) && row.enemy.y - 45 < hero.scroll + HEIGHT && hitsEnemy(hero, row.enemy, this.elapsed)
             }
-            if (row.star && row.star.y - 18 < hero.scroll + HEIGHT &&
+            if (row.star && row.star.y - 18 < (hero.lava ?? hero.scroll + HEIGHT) &&
                 (touchesStar(this.player, row.star) || touchesStar(this.twin, row.star))) {
                 this.collect(row.star)
                 row.star = null
             }
         }
-        this.score = Math.floor((610 - hero.highest) * 1.45) + this.starsCollected * STAR_POINTS
+        if (this.hell) this.drawResort()
+        this.score = Math.floor((610 - hero.highest) * 1.45) + this.starsCollected * STAR_POINTS + (hero.bonus ?? 0)
         if (this.scoreText.textContent !== String(this.score)) this.scoreText.textContent = this.score
-        if (hit || hasFallen(hero)) this.finish()
+        if (hit) this.finish('Неваляшка')
+        else if (this.hell && hero.y + FEET >= hero.lava) this.finish('Лава')
+        else if (hasFallen(hero)) this.finish('Падение')
     }
 
     populate()
@@ -110,7 +121,9 @@ export default class Game extends Phaser.Scene
             const row = this.route.next().value
             this.rows.push(row)
             const below = this.rows.at(-2)
-            if (below) {
+            if (below && this.hell) {
+                if (below.index % 3 === 1) below.doodle = sign(this, below)
+            } else if (below) {
                 below.doodle = planDoodle(below, this.rows, this.seed, this.doodleCount)
                 if (below.doodle) {
                     const d = below.doodle
@@ -121,7 +134,8 @@ export default class Game extends Phaser.Scene
                 }
             }
             for (const p of row.spring ? [row, row.spring] : [row]) {
-                p.image = this.add.image(p.x, p.y, 'platform-' + p.kind).setOrigin(0.5, 0)
+                const texture = (this.hell ? 'hell-' : 'platform-') + p.kind
+                p.image = this.add.image(p.x, p.y, texture).setOrigin(0.5, this.hell ? .22 : 0)
                 p.image.setScale(p.width / p.image.width)
                 this.platforms.push(p)
             }
@@ -129,12 +143,12 @@ export default class Game extends Phaser.Scene
                 row.star = this.add.image(row.star.x, row.star.y, 'star').setDisplaySize(36, 35).setDepth(4)
             }
             if (row.enemy) {
-                const warning = this.add.graphics().lineStyle(4, 0xe44536)
+                const warning = this.add.graphics().lineStyle(4, this.hell ? 0xffcc89 : 0xe44536)
                 for (const side of [-1, 1]) {
                     warning.lineBetween(side * 32, -20, side * 43, -30)
                     warning.lineBetween(side * 36, -10, side * 48, -13)
                 }
-                const doll = this.add.image(0, 0, 'monster-nevalyashka').setDisplaySize(66, 89)
+                const doll = this.add.image(0, 0, this.hell ? 'hell-imp' : 'monster-nevalyashka').setDisplaySize(66, 89)
                 row.enemy.image = this.add.container(row.enemy.x, row.enemy.y, [warning, doll]).setDepth(3)
             }
         }
@@ -179,12 +193,13 @@ export default class Game extends Phaser.Scene
         this.scoreText.textContent = '0'
         this.starsText = panel.querySelector('.count')
         this.starsText.textContent = '0'
-        panel.querySelector('.goal').textContent = this.target == null ? 'Рекорд ' + records().score : 'Цель ' + this.target
+        panel.querySelector('.goal').textContent = this.target == null ? 'Рекорд ' + records(this.hell).score : 'Цель ' + this.target
         bind('.pause', () => this.togglePause())
         bind('.home', () => {
-            recordRun(this.score, this.starsCollected)
+            recordRun(this.score, this.starsCollected, this.hell)
+            if (this.hell) leaveChallenge()
             this.tweens.resumeAll()
-            this.scene.start('menu')
+            this.scene.start('menu', { hell: false })
         })
     }
 
@@ -206,7 +221,8 @@ export default class Game extends Phaser.Scene
     {
         if (this.cache.audio.exists('jump')) this.sound.play('jump', { volume: JUMP_SOUND_VOLUME })
         const image = platform.image
-        if (platform.kind === 'spring') this.caption(platform.x, platform.y, 'АУФ!')
+        if (this.hell) landingEffect(this, platform)
+        else if (platform.kind === 'spring') this.caption(platform.x, platform.y, 'АУФ!')
         if (platform.broken) {
             this.tweens.add({ targets: image, alpha: 0, y: image.y + 26, angle: 12, duration: 160 })
         } else {
@@ -219,9 +235,10 @@ export default class Game extends Phaser.Scene
 
     caption(x, y, text)
     {
-        const label = this.add.text(Phaser.Math.Clamp(x, 50, WIDTH - 50), y - 25, text, {
-            fontFamily: 'Russo, sans-serif', fontSize: '30px', color: '#264c99',
-            stroke: '#fff', strokeThickness: 6
+        const pad = this.hell ? 85 : 50
+        const label = this.add.text(Phaser.Math.Clamp(x, pad, WIDTH - pad), y - 25, text, {
+            fontFamily: 'Russo, sans-serif', fontSize: this.hell ? '24px' : '30px', color: this.hell ? '#fff098' : '#264c99',
+            stroke: this.hell ? '#310c29' : '#fff', strokeThickness: 6
         }).setAngle(-9).setOrigin(0.5).setDepth(6)
         this.tweens.add({ targets: label, y: y - 120, alpha: 0, duration: 620, onComplete: () => label.destroy() })
     }
@@ -237,14 +254,16 @@ export default class Game extends Phaser.Scene
         if (this.cache.audio.exists('collect')) this.sound.play('collect', { volume: COLLECT_SOUND_VOLUME })
     }
 
-    finish()
+    finish(reason)
     {
         if (this.finished) return
         this.finished = true
-        this.registry.set('best', recordRun(this.score, this.starsCollected))
+        this.registry.set('best', recordRun(this.score, this.starsCollected, this.hell))
         this.registry.set('final-score', this.score)
         this.registry.set('final-stars', this.starsCollected)
-        this.scene.start('game-over', { seed: this.seed, target: this.target })
+        const { jumps, perfects, maxCombo, repeats } = this.hero
+        const stats = { jumps, perfects, maxCombo, repeats, time: this.elapsed.toFixed(1), reason }
+        this.scene.start('game-over', { seed: this.seed, target: this.target, hell: this.hell, stats })
     }
 
     setTouchDirection(pointer)
