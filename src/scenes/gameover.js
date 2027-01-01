@@ -1,6 +1,7 @@
 import Phaser from '../lib/phaser.js'
 import { leaveChallenge, shareRun } from '../game/challenge.js'
 import { screen, showBest } from './screen.js'
+import { ticketClass } from '../game/hell.js'
 
 export default class GameOver extends Phaser.Scene {
     constructor() {
@@ -16,6 +17,9 @@ export default class GameOver extends Phaser.Scene {
         })
         panel.querySelector('h2').textContent = hell ? 'Путёвка сгорела!' : best.improved ? 'Новый рекорд!' : 'Допрыгался!'
         if (hell) {
+            const { rank, title } = ticketClass(score)
+            panel.querySelector('.rank strong').textContent = rank
+            panel.querySelector('.rank span').textContent = title
             const { jumps, perfects, maxCombo, repeats, time, reason } = stats
             const accuracy = jumps ? Math.round(perfects / jumps * 100) : 0
             const statsPanel = panel.querySelector('.stats')

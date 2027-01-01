@@ -174,7 +174,7 @@ input { display:block; margin:1em auto; width:min(300px,70vw); font-size:16px }
 }
 #menu:has(.random:not([hidden])) .hell-link { display:none }
 #menu .hint { top:88%; font-size:4cqw }
-.souvenir, .coast, .combo, .rules, .devil, .stats { display:none }
+.souvenir, .coast, .combo, .rules, .devil, .stats, .rank { display:none }
 
 /* Black Sea holiday postcard */
 body.hell {
@@ -266,6 +266,15 @@ body.hell {
 .hell #result::before, .hell .loser { display:none }
 .hell .devil { display:block; height:16%; margin-top:2cqw; transform:rotate(-10deg) }
 .hell .approved { top:13%; opacity:1; background:#ffe5a9; border-radius:2cqw }
+.hell .rank {
+    display:grid; justify-items:center; position:absolute; top:12.5%; left:6%;
+    width:24cqw; padding:1cqw 0 1.5cqw; transform:rotate(-12deg);
+    background:#76efe0; color:#2b102c; font:4cqw Pen;
+    border:.65cqw solid; outline:.7cqw solid #fff3cb; border-radius:1cqw;
+    box-shadow:0 1.2cqw 0 #211026;
+}
+.rank strong { font:8cqw/1.1 Russo }
+.rank span { width:95%; text-align:center; border-top:.4cqw dashed }
 .hell #result h2 { font-size:8cqw; text-shadow:0 .8cqw #9a1834; margin:1cqw 0 }
 .hell .score { font-size:12cqw; color:#ffe04c; margin-top:1cqw }
 .hell .stats {

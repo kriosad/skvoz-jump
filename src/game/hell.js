@@ -1,6 +1,17 @@
 import { WIDTH, HEIGHT, distance, wrap } from './course.js'
 import { runner, FEET, STEP } from './physics.js'
 
+// Local ticket class, awarded by this run's score including precision bonuses.
+const classes = [
+    [50000, 'SSS', 'Сквозь бог'], [25000, 'SS', 'Легенда'], [15000, 'S', 'АУФ'],
+    [7500, 'A', 'Султан'], [3000, 'B', 'Свой'], [1000, 'C', 'Курьер'], [0, 'D', 'Турист']
+]
+
+export function ticketClass(score) {
+    const [, rank, title] = classes.find(([goal]) => score >= goal)
+    return { rank, title }
+}
+
 // All coordinates here (including the lava surface) are in world space.
 // The two modes have separate random streams and movement rules; changing the
 // holiday itinerary must never alter a classic challenge.

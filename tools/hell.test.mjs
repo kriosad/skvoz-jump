@@ -2,8 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { distance, WIDTH } from '../src/game/course.js'
 import { FEET, STEP } from '../src/game/physics.js'
-import { hellCourse, hellRunner, hellStep } from '../src/game/hell.js'
+import { hellCourse, hellRunner, hellStep, ticketClass } from '../src/game/hell.js'
 import { climb } from './hell-bot.mjs'
+
+test('Adler · ticket classes promote on score thresholds', () => {
+    assert.deepEqual([0,999,1000,3000,7500,15000,25000,50000,999999].map(x => ticketClass(x).rank),
+        ['D','D','C','B','A','S','SS','SSS','SSS'])
+})
 
 test('Adler · seeded patterns stay on screen, also across section boundaries', () => {
     const rows = seed => {
