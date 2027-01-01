@@ -37,6 +37,7 @@ test('Adler · seeded patterns stay on screen, also across section boundaries', 
             if (p.enemy) {
                 guards++
                 assert.ok(Math.min(p.enemy.x, WIDTH - p.enemy.x) >= p.enemy.range + 33)
+                assert.ok(Math.abs(distance(p.enemy.x, p.star.x)) >= p.enemy.range + 60)
             }
             if (p.kind === 'motor') motors++
             if (p.kind === 'flat') flats++

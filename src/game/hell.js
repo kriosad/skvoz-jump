@@ -192,7 +192,11 @@ export function* hellCourse(seed) {
             x: Math.max(36 + range, Math.min(WIDTH - 36 - range, center)),
             y: y - 45, range, speed: 1.8 + difficulty, phase: phase()
         }
-        guard.star = { x: guard.x + side * 68, y: y - 70 }
+        // Tempt players towards the patrol, but never let the doll hide
+        // the star (or vice versa), even at the limit of its swing.
+        const patrol = distance(guard.x, guard.enemy.x)
+        const reach = Math.min(68, Math.abs(patrol) - range - 60)
+        guard.star = { x: guard.x + Math.sign(patrol) * reach, y: y - 70 }
         yield guard
         yield row(entry, gap())
 
