@@ -6,13 +6,16 @@ export function readChallenge(url) {
         if (params.getAll(key).length !== 1) return null
     }
     const seed = params.get('seed'), score = params.get('score')
-    if (params.get('v') !== '2' || !valid(seed) || !valid(score)) return null
-    return { seed: Number(seed), target: Number(score) }
+    const version = params.get('v')
+    if (!['2', 'hell1'].includes(version) || !valid(seed) || !valid(score)) return null
+    const run = { seed: Number(seed), target: Number(score) }
+    if (version === 'hell1') run.hell = true
+    return run
 }
 
-export function linkFor(url, seed, score) {
+export function linkFor(url, seed, score, hell = false) {
     const link = new URL(url)
-    link.search = new URLSearchParams({ v: 2, seed, score })
+    link.search = new URLSearchParams({ v: hell ? 'hell1' : 2, seed, score })
     link.hash = ''
     return link.href
 }
@@ -23,11 +26,12 @@ export function leaveChallenge() {
     history.replaceState(null, '', url)
 }
 
-export async function shareRun(seed, score, status) {
-    const url = linkFor(location.href, seed, score)
+export async function shareRun(seed, score, status, hell = false) {
+    const url = linkFor(location.href, seed, score, hell)
     if (navigator.share && navigator.maxTouchPoints) {
         try {
-            await navigator.share({ title: 'Skvoz Jump', text: `Мой результат — ${score}. Побьёшь?`, url })
+            const title = hell ? 'Skvoz Jump — Сквозь ад' : 'Skvoz Jump'
+            await navigator.share({ title, text: `Мой результат — ${score}. Побьёшь?`, url })
             return
         } catch (error) {
             if (error.name === 'AbortError') return
